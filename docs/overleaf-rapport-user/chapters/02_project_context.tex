@@ -1,0 +1,45 @@
+\chapter{Project Context}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+This chapter presents the general context of the project: the host framework (academic integration project at ISET Médenine), the problem being addressed, and a brief review of the existing alternatives that justify the design choices behind Tafsula.
+
+\section{Academic Context}
+
+This project was carried out as the end-of-year \textit{Integration Project} (\textit{Projet d'Intégration}) for the Bachelor's Degree in Computer Systems Development (\textit{Licence Développement Systèmes Informatique}) at the Institut Supérieur des Études Technologiques de Médenine (ISET Médenine), under the supervision of Ms. Meriem Abdelatif. The project mobilizes the full range of skills acquired throughout the curriculum: web development, database design, authentication and security, software architecture, and project management through Agile methods.
+
+\section{Problem Statement}
+
+Youth organizations -- student clubs, associations, and similar structures -- face recurring operational challenges:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \textbf{Fragmented recruitment}: join requests are collected through generic forms (e.g. Google Forms) disconnected from any member database.
+    \item \textbf{No visibility control for events}: public, members-only, and invite-only events are hard to manage without a dedicated access model.
+    \item \textbf{Manual attendance tracking}: event check-in is frequently done on paper or spreadsheets.
+    \item \textbf{No unified task/points system}: club bureaus have no simple way to assign tasks to members and reward participation.
+    \item \textbf{No multi-club support}: a single person may belong to several clubs, but most tools assume a single, isolated user base.
+\end{itemize}
+
+\section{Existing Solutions and Positioning}
+
+Generic tools such as spreadsheets, Google Forms, Discord/WhatsApp groups, or general-purpose community platforms partially address isolated aspects of these needs but do not model the club lifecycle as a whole (recruitment $\rightarrow$ approval $\rightarrow$ engagement $\rightarrow$ events $\rightarrow$ rewards) within a single, role-aware system. Dedicated association-management software exists commercially, but it is generally not tailored to the specific recruitment-and-points culture of student/youth clubs, nor accessible to small organizations with limited budgets.
+
+Tafsula positions itself as a purpose-built, multi-tenant platform: a single deployment serves many independent clubs (``organizations''), each with its own membership base, events, teams, and configuration, while the platform administration layer retains oversight of club creation and governance.
+
+\section{General Presentation of Tafsula}
+
+Tafsula is a multi-tenant web platform structured around four roles:
+
+\begin{enumerate}[leftmargin=1.2cm]
+    \item The \textbf{public} discovers clubs and events without needing an account.
+    \item A \textbf{person without a club} (\texttt{REGULAR\_USER}) can create an account, register for public events, and request to join clubs.
+    \item A \textbf{club bureau} (\texttt{HR}) manages membership, recruitment, invites, teams, tasks, events (QR/attendance), points, ideas, and news for its organization.
+    \item A \textbf{member} (\texttt{MEMBER}) uses a club dashboard to manage tasks, events, teams, posts, ideas, and points.
+    \item A \textbf{platform administrator} (\texttt{SUPERADMIN}) oversees clubs, users, and club-creation requests across the entire platform.
+\end{enumerate}
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+This chapter situated Tafsula within its academic and functional context, highlighting the gaps left by generic tools and justifying the need for a dedicated, role-aware, multi-tenant platform. The next chapter formalizes these needs into functional and non-functional requirements.

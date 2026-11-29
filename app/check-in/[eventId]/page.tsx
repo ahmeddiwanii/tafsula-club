@@ -9,6 +9,30 @@ import { motion } from "framer-motion"
 import { BrandFigure } from "@/components/brand/figures"
 import { Button } from "@/components/ui/button"
 
+function getCurrentPosition(): Promise<{ lat: number; lng: number }> {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject(new Error("GPS is not available on this device."))
+      return
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude })
+      },
+      (err) => {
+        reject(
+          new Error(
+            err.code === 1
+              ? "Location permission denied. Allow GPS to check in."
+              : "Could not read your location. Try again outdoors.",
+          ),
+        )
+      },
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 },
+    )
+  })
+}
+
 export default function EventCheckInPage() {
   const params = useParams()
   const search = useSearchParams()
@@ -18,7 +42,7 @@ export default function EventCheckInPage() {
   const { status } = useSession()
 
   const [phase, setPhase] = useState<"loading" | "ok" | "error">("loading")
-  const [message, setMessage] = useState("Checking you in…")
+  const [message, setMessage] = useState("Getting your location…")
   const [detail, setDetail] = useState<{
     eventTitle?: string
     checkInTime?: string
@@ -40,14 +64,20 @@ export default function EventCheckInPage() {
       return
     }
 
+    let cancelled = false
     ;(async () => {
       try {
+        setMessage("Getting your exact location…")
+        const { lat, lng } = await getCurrentPosition()
+        if (cancelled) return
+        setMessage("Checking you in…")
         const res = await fetch(`/api/events/${eventId}/qr-code/scan`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ code }),
+          body: JSON.stringify({ code, lat, lng }),
         })
         const data = await res.json()
+        if (cancelled) return
         if (!res.ok) {
           setPhase("error")
           setMessage(data.error || "Could not check you in")
@@ -61,12 +91,17 @@ export default function EventCheckInPage() {
           pointsAwarded: data.pointsAwarded,
           alreadyCheckedIn: data.alreadyCheckedIn,
         })
-      } catch {
+      } catch (e: any) {
+        if (cancelled) return
         setPhase("error")
-        setMessage("Something went wrong while checking in")
+        setMessage(e?.message || "Something went wrong while checking in")
       }
     })()
-  }, [status, eventId, code])
+
+    return () => {
+      cancelled = true
+    }
+  }, [status, eventId, code, router])
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F7F3EA] px-5 py-12 text-[#161210]">
@@ -122,8 +157,8 @@ export default function EventCheckInPage() {
           {phase === "error" && (
             <Button
               variant="outline"
-              onClick={() => window.location.reload()}
               className="h-11 w-full rounded-full border-[2.5px] border-[#161210]"
+              onClick={() => window.location.reload()}
             >
               Try again
             </Button>

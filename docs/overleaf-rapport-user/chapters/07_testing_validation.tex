@@ -1,0 +1,40 @@
+\chapter{Testing and Validation}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+Given the time constraints of an academic integration project, validation of the Tafsula platform relied primarily on structured \textbf{manual smoke testing} of the critical user journeys identified during requirements analysis, performed at the end of each sprint and again before the final demonstration.
+
+\section{Smoke-Test Checklist}
+
+The following checklist was executed to validate the end-to-end behavior of the platform:
+
+\begin{enumerate}[leftmargin=1.2cm]
+    \item \textbf{Public access}: the home page, \texttt{/events}, and \texttt{/organizations} load correctly for an unauthenticated visitor.
+    \item \textbf{Registration \& first login}: a new account registers as \texttt{REGULAR\_USER}, logs in, and is redirected to \texttt{/events}.
+    \item \textbf{Club join flow}: the user requests to join a club, lands on the waiting page, and -- once the bureau accepts the request -- the member dashboard correctly reflects the new club's data.
+    \item \textbf{HR recruitment \& invites}: the bureau saves a recruitment form configuration, generates an invite link, pauses a member (verifying the member is redirected to the paused page), and adds points to a member (verifying the member's point balance updates).
+    \item \textbf{Teams \& tasks}: the bureau adds/removes a team member, creates a task, unassigns a person from a task, and deletes a task.
+    \item \textbf{Platform administration}: a \texttt{SUPERADMIN} approves/rejects a club-creation request and assigns a role to a user.
+    \item \textbf{Access control}: an unauthenticated request to \texttt{/dashboard/admin} correctly redirects to the login page.
+\end{enumerate}
+
+\section{Role-Based Access Control Verification}
+
+Particular attention was given to verifying that the middleware and API-level checks correctly enforce the role model described in Chapter 4:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item A \texttt{MEMBER} cannot access \texttt{/dashboard/hr} or \texttt{/dashboard/admin}.
+    \item A member with status \texttt{AWAITING\_HR} is systematically redirected to \texttt{/dashboard/member/waiting} regardless of the URL requested.
+    \item A member with status \texttt{REJECTED} cannot log back into a dashboard and receives an explanatory message.
+    \item Event registration correctly rejects access to \texttt{MEMBERS\_ONLY} and \texttt{ORG\_ONLY} events for users outside the organization, returning a clear ``join the club first'' message.
+\end{itemize}
+
+\section{Known Limitations of the Testing Approach}
+
+As stated in Chapter 8, this project did not include an automated end-to-end test suite (e.g. Playwright or Cypress) due to time constraints. The manual smoke-test checklist above was repeated after each sprint to catch regressions, but does not provide the same guarantee of coverage as an automated suite. This is identified as a priority for future work.
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+The manual validation approach confirmed that the critical user journeys -- registration, club membership, event registration, task management, and platform administration -- behave as specified, and that the role-based access control model is correctly enforced across the application.

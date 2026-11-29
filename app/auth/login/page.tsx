@@ -28,6 +28,8 @@ function LoginForm() {
       setSuccess("Registration successful! Please sign in with your new account.")
     } else if (message === "rejected") {
       setError("Your request was not accepted. Please check your email for details.")
+    } else if (message === "invite-sent") {
+      setSuccess("Join request sent. Sign in to see your clubs.")
     }
   }, [searchParams])
 
@@ -50,7 +52,12 @@ function LoginForm() {
         return
       }
 
-      router.push("/dashboard")
+      const callbackUrl = searchParams.get("callbackUrl")
+      const safeCallback =
+        callbackUrl && callbackUrl.startsWith("/") && !callbackUrl.startsWith("//")
+          ? callbackUrl
+          : "/dashboard"
+      router.push(safeCallback)
       router.refresh()
     } catch (error) {
       setError("Network error. Please check your connection and try again.")

@@ -1,0 +1,195 @@
+@startuml use_case_diagram
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam handwritten false
+skinparam defaultFontName Arial
+left to right direction
+
+title Tafsula — Use Case Diagram
+
+actor "Visitor" as Visitor
+actor "Public User\n(REGULAR_USER)" as PublicUser
+actor "Member" as Member
+actor "Bureau (HR)" as HR
+actor "Platform Admin\n(SUPERADMIN)" as Admin
+
+Visitor <|-- PublicUser
+PublicUser <|-- Member
+' Specialization of access after club acceptance (product roles, not OO inheritance)
+
+rectangle "Tafsula Platform" {
+
+  package "Public discovery" {
+    usecase "Browse home & catalog" as UC_Browse
+    usecase "Browse public clubs" as UC_Clubs
+    usecase "Browse public events" as UC_Events
+    usecase "View club public page" as UC_ClubPage
+    usecase "View event detail" as UC_EventDetail
+  }
+
+  package "Identity" {
+    usecase "Register account" as UC_Register
+    usecase "Log in" as UC_Login
+    usecase "Reset password" as UC_Reset
+    usecase "Access role dashboard" as UC_Dash
+  }
+
+  package "Club membership" {
+    usecase "Request to join a club" as UC_JoinClub
+    usecase "Accept invite link" as UC_Invite
+    usecase "Wait for bureau approval" as UC_Wait
+    usecase "Switch active club" as UC_Switch
+    usecase "View private member code" as UC_MemberCode
+  }
+
+  package "Events (participant)" {
+    usecase "Register for public event" as UC_RegEvent
+    usecase "Request access to private event" as UC_ReqPrivate
+    usecase "Cancel event registration" as UC_CancelReg
+    usecase "Check in via QR" as UC_CheckIn
+  }
+
+  package "Member club life" {
+    usecase "View assigned tasks" as UC_Tasks
+    usecase "Submit task work" as UC_SubmitTask
+    usecase "View / join teams" as UC_TeamsM
+    usecase "Submit an idea (proposal)" as UC_Idea
+    usecase "Read club news" as UC_News
+    usecase "View club points" as UC_PointsM
+    usecase "Manage personal profile" as UC_Profile
+    usecase "Add private networking contact" as UC_ContactAdd
+    usecase "View shared club contacts" as UC_ContactView
+  }
+
+  package "Public AI assistance" {
+    usecase "Ask Tafsula assistant\n(events, clubs, how-to)" as UC_Assistant
+  }
+
+  package "Bureau (HR) management" {
+    usecase "Configure recruitment form" as UC_Recruit
+    usecase "Invite member by email" as UC_InviteHR
+    usecase "Approve / decline join request" as UC_ApproveJoin
+    usecase "Pause / remove member" as UC_ManageMember
+    usecase "Add points to member" as UC_AddPoints
+    usecase "Create / edit event" as UC_CreateEvent
+    usecase "Manage attendance & QR" as UC_Attend
+    usecase "Create team & assign members" as UC_TeamHR
+    usecase "Create / assign team tasks" as UC_TaskHR
+    usecase "Approve submitted task" as UC_ApproveTask
+    usecase "Review ideas" as UC_ReviewIdeas
+    usecase "Publish club news" as UC_Publish
+    usecase "Configure club settings" as UC_Settings
+    usecase "Manage networking contacts" as UC_ContactHR
+    usecase "Set contact visibility\n(ORG / MEMBERS / PRIVATE)" as UC_ContactVis
+  }
+
+  package "Platform administration" {
+    usecase "Review club creation requests" as UC_AdminJoin
+    usecase "Create / manage clubs" as UC_AdminOrgs
+    usecase "Assign user roles" as UC_AdminRoles
+    usecase "List all users & events" as UC_AdminList
+  }
+}
+
+' --- Visitor ---
+Visitor --> UC_Browse
+Visitor --> UC_Clubs
+Visitor --> UC_Events
+Visitor --> UC_ClubPage
+Visitor --> UC_EventDetail
+Visitor --> UC_Register
+Visitor --> UC_Login
+Visitor --> UC_Assistant
+
+' --- Public user ---
+PublicUser --> UC_Reset
+PublicUser --> UC_Dash
+PublicUser --> UC_JoinClub
+PublicUser --> UC_Invite
+PublicUser --> UC_RegEvent
+PublicUser --> UC_ReqPrivate
+PublicUser --> UC_CancelReg
+PublicUser --> UC_Profile
+
+' --- Member ---
+Member --> UC_Wait
+Member --> UC_Switch
+Member --> UC_MemberCode
+Member --> UC_CheckIn
+Member --> UC_Tasks
+Member --> UC_SubmitTask
+Member --> UC_TeamsM
+Member --> UC_Idea
+Member --> UC_News
+Member --> UC_PointsM
+Member --> UC_RegEvent
+Member --> UC_CancelReg
+Member --> UC_ContactAdd
+Member --> UC_ContactView
+Member --> UC_Assistant
+
+' --- HR ---
+HR --> UC_Recruit
+HR --> UC_InviteHR
+HR --> UC_ApproveJoin
+HR --> UC_ManageMember
+HR --> UC_AddPoints
+HR --> UC_CreateEvent
+HR --> UC_Attend
+HR --> UC_TeamHR
+HR --> UC_TaskHR
+HR --> UC_ApproveTask
+HR --> UC_ReviewIdeas
+HR --> UC_Publish
+HR --> UC_Settings
+HR --> UC_ContactHR
+HR --> UC_ContactVis
+HR --> UC_Dash
+HR --> UC_Assistant
+
+' --- Admin ---
+Admin --> UC_AdminJoin
+Admin --> UC_AdminOrgs
+Admin --> UC_AdminRoles
+Admin --> UC_AdminList
+Admin --> UC_Dash
+
+' --- Relationships grounded in code ---
+UC_Dash ..> UC_Login : <<include>>
+UC_JoinClub ..> UC_Login : <<include>>
+UC_RegEvent ..> UC_Login : <<include>>
+UC_ReqPrivate ..> UC_Login : <<include>>
+UC_Invite ..> UC_Login : <<include>>
+UC_ApproveTask ..> UC_AddPoints : <<extend>>
+UC_Attend ..> UC_AddPoints : <<extend>>
+UC_JoinClub ..> UC_Wait : <<extend>>
+UC_ApproveJoin ..> UC_Dash : <<extend>>
+UC_ContactHR ..> UC_ContactVis : <<include>>
+UC_ContactView ..> UC_Login : <<include>>
+UC_ContactAdd ..> UC_Login : <<include>>
+
+note right of UC_Dash
+  Middleware + /dashboard router
+  redirect by user.role
+  (SUPERADMIN / HR / MEMBER / REGULAR_USER)
+end note
+
+note bottom of UC_RegEvent
+  Visibility rules in
+  POST /api/events/{id}/register
+end note
+
+note bottom of UC_ContactHR
+  contact.visibility:
+  PRIVATE | ORG | MEMBERS
+  API: /api/contacts
+end note
+
+note right of UC_Assistant
+  Home chatbot
+  POST /api/public/assistant/chat
+  Gemini + live catalog grounding
+end note
+
+@enduml

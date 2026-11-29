@@ -101,7 +101,7 @@ export default function OrganizationProfilePage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <div className="h-12 w-12 animate-spin rounded-full border-2 border-soot/15 border-t-pomegranate" />
       </div>
     )
   }
@@ -139,7 +139,7 @@ export default function OrganizationProfilePage() {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="relative h-64 md:h-80 w-full bg-gradient-to-r from-red-500 via-yellow-400 to-blue-500 overflow-hidden"
+          className="relative h-64 md:h-80 w-full bg-gradient-to-r from-pomegranate via-saffron to-tile overflow-hidden"
         >
           {profile?.coverImageUrl && (
             <img
@@ -173,7 +173,7 @@ export default function OrganizationProfilePage() {
               <div className="flex-1 space-y-4">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div>
-                    <h1 className="text-3xl md:text-4xl font-bold text-gray-900">{org.name}</h1>
+                    <h1 className="text-3xl md:text-4xl font-bold text-gray-900" style={{ fontFamily: "Fraunces, serif" }}>{org.name}</h1>
                     <p className="text-gray-600 mt-2">{profile?.bio}</p>
                   </div>
                   {recruiting ? (
@@ -192,7 +192,7 @@ export default function OrganizationProfilePage() {
                 {/* Stats */}
                 {org._count && (
                   <div className="flex gap-4 flex-wrap">
-                    <Badge variant="secondary" className="bg-blue-50 text-blue-700">
+                    <Badge variant="secondary" className="bg-tile/10 text-tile">
                       <Users className="w-3 h-3 mr-1" />
                       {org._count.user} Members
                     </Badge>
@@ -215,13 +215,13 @@ export default function OrganizationProfilePage() {
                     </div>
                   )}
                   {profile?.contactEmail && (
-                    <a href={`mailto:${profile.contactEmail}`} className="flex items-center gap-2 text-blue-600 hover:text-blue-700">
+                    <a href={`mailto:${profile.contactEmail}`} className="flex items-center gap-2 text-tile hover:text-tile/80">
                       <Mail className="w-4 h-4" />
                       <span>{profile.contactEmail}</span>
                     </a>
                   )}
                   {profile?.website && (
-                    <a href={profile.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-blue-600 hover:text-blue-700">
+                    <a href={profile.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-tile hover:text-tile/80">
                       <Globe className="w-4 h-4" />
                       <span>Website</span>
                     </a>
@@ -246,8 +246,8 @@ export default function OrganizationProfilePage() {
                   onClick={() => setActiveTab(tab as any)}
                   className={`pb-4 font-medium transition-colors ${
                     activeTab === tab
-                      ? "text-blue-600 border-b-2 border-blue-600"
-                      : "text-gray-600 hover:text-gray-900"
+                      ? "text-pomegranate border-b-2 border-pomegranate"
+                      : "text-gray-600 hover:text-soot"
                   }`}
                 >
                   {tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -283,7 +283,7 @@ export default function OrganizationProfilePage() {
                     {profile.contactEmail && (
                       <div>
                         <p className="text-sm text-gray-600">Email</p>
-                        <a href={`mailto:${profile.contactEmail}`} className="text-blue-600 hover:text-blue-700">
+                        <a href={`mailto:${profile.contactEmail}`} className="text-tile hover:text-tile/80">
                           {profile.contactEmail}
                         </a>
                       </div>

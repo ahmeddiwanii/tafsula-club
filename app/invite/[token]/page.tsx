@@ -40,18 +40,22 @@ export default function InviteAcceptPage() {
 
   const accept = async () => {
     if (status !== "authenticated") {
-      router.push(`/auth/login?callbackUrl=/invite/${token}`)
+      router.push(`/auth/login?callbackUrl=${encodeURIComponent(`/invite/${token}`)}`)
       return
     }
     setAccepting(true)
     try {
-      const res = await fetch(`/api/memberships/invite/${token}`, { method: "POST" })
+      const res = await fetch(`/api/memberships/invite/${token}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      })
       const data = await res.json()
       if (!res.ok) {
         toast.error(data.error || "Could not accept invite")
         return
       }
-      toast.success("Invite received — waiting for approval")
+      toast.success(data.message || "Invite accepted — waiting for approval")
       router.push(data.redirectTo || "/dashboard/member/waiting")
     } catch {
       toast.error("Could not accept invite")
@@ -67,6 +71,8 @@ export default function InviteAcceptPage() {
       </div>
     )
   }
+
+  const callback = encodeURIComponent(`/invite/${token}`)
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F7F3EA] px-5 py-12 text-[#161210]">
@@ -100,25 +106,39 @@ export default function InviteAcceptPage() {
             </h1>
             <p className="mt-3 text-base text-[#161210]/65">
               <span className="font-semibold text-[#161210]">{orgName}</span> invited you to join.
-              After you accept, they still need to approve you — then you get your dashboard.
+              After you accept, they still need to approve you. Then you can move between clubs from{" "}
+              <span className="font-semibold text-[#161210]">Organizations</span> in the top bar.
             </p>
-            <Button
-              onClick={accept}
-              disabled={accepting}
-              className="mt-8 h-12 w-full rounded-full bg-[#161210] text-base font-semibold text-[#F7F3EA]"
-            >
-              {status !== "authenticated"
-                ? "Sign in to accept"
-                : accepting
-                  ? "Sending…"
-                  : "Accept invite"}
-            </Button>
-            <p className="mt-4 text-xs text-[#161210]/45">
-              Don’t have an account?{" "}
-              <Link href={`/auth/register?callbackUrl=/invite/${token}`} className="underline">
-                Create one
-              </Link>
-            </p>
+
+            {status === "authenticated" ? (
+              <Button
+                onClick={accept}
+                disabled={accepting}
+                className="mt-8 h-12 w-full rounded-full bg-[#161210] text-base font-semibold text-[#F7F3EA]"
+              >
+                {accepting ? "Sending…" : "Accept invite"}
+              </Button>
+            ) : (
+              <div className="mt-8 space-y-3">
+                <Button
+                  asChild
+                  className="h-12 w-full rounded-full bg-[#161210] text-base font-semibold text-[#F7F3EA]"
+                >
+                  <Link href={`/auth/login?callbackUrl=${callback}`}>
+                    I have an account — sign in
+                  </Link>
+                </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  className="h-12 w-full rounded-full border-[#161210]/20 bg-white text-base font-semibold text-[#161210]"
+                >
+                  <Link href={`/auth/register?callbackUrl=${callback}`}>
+                    I’m new — create an account
+                  </Link>
+                </Button>
+              </div>
+            )}
           </>
         )}
       </motion.div>

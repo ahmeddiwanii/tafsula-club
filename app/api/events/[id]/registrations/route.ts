@@ -58,7 +58,7 @@ export async function GET(
             name: true,
             email: true,
             profile: {
-              select: { headline: true },
+              select: { headline: true, phone: true },
             },
           },
         },

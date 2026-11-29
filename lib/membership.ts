@@ -62,48 +62,55 @@ export async function upsertJoinRequest(opts: {
     update: {
       status: "AWAITING_HR",
       answersJson: opts.answersJson as any,
+      inviteToken: opts.inviteToken ?? undefined,
+      invitedById: opts.invitedById ?? undefined,
       updatedAt: new Date(),
     },
-  })
-
-  await prisma.user.update({
-    where: { id: opts.userId },
-    data: {
-      organizationId: opts.organizationId,
-      role: "MEMBER",
-      memberStatus: "AWAITING_HR",
-      updatedAt: new Date(),
-    },
-  })
-
-  return membership
-}
-
-export async function approveMembership(userId: string, organizationId: string) {
-  const membership = await prisma.organizationMembership.update({
-    where: { userId_organizationId: { userId, organizationId } },
-    data: { status: "ACCEPTED", updatedAt: new Date() },
   })
 
   const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { organizationId: true },
+    where: { id: opts.userId },
+    select: { organizationId: true, memberStatus: true, role: true },
   })
 
-  // If this is their active club (or they have none), sync user row
-  if (!user?.organizationId || user.organizationId === organizationId) {
+  // Keep their current club if they already belong somewhere as an accepted member.
+  // Only switch active context when they have no active club yet.
+  const hasActiveClub =
+    Boolean(user?.organizationId) &&
+    user?.memberStatus === "ACCEPTED" &&
+    user.organizationId !== opts.organizationId
+
+  if (!hasActiveClub) {
     await prisma.user.update({
-      where: { id: userId },
+      where: { id: opts.userId },
       data: {
-        organizationId,
-        role: "MEMBER",
-        memberStatus: "ACCEPTED",
+        organizationId: opts.organizationId,
+        role: user?.role === "HR" || user?.role === "SUPERADMIN" ? user.role : "MEMBER",
+        memberStatus: "AWAITING_HR",
         updatedAt: new Date(),
       },
     })
   }
 
   return membership
+}
+
+export async function approveMembership(userId: string, organizationId: string) {
+  await prisma.organizationMembership.update({
+    where: { userId_organizationId: { userId, organizationId } },
+    data: { status: "ACCEPTED", updatedAt: new Date() },
+  })
+
+  // Always set this club as their active context so member APIs
+  // (events, posts, stats) load the right organization data.
+  await activateMembership(userId, organizationId, {
+    role: "MEMBER",
+    status: "ACCEPTED",
+  })
+
+  return prisma.organizationMembership.findUniqueOrThrow({
+    where: { userId_organizationId: { userId, organizationId } },
+  })
 }
 
 export async function rejectMembership(userId: string, organizationId: string) {

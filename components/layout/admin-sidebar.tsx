@@ -14,6 +14,7 @@ import {
   X,
   Building2,
   ShieldAlert,
+  Settings,
 } from "lucide-react"
 import { signOut, useSession } from "next-auth/react"
 import { UserAvatar } from "../user-avatar"
@@ -46,17 +47,17 @@ export function AdminSidebar({ isOpen, setIsOpen }: AdminSidebarProps) {
       href={href}
       onClick={() => setIsOpen(false)}
       className={`flex items-center gap-3 px-3 py-2 rounded-xl transition-all duration-300 text-[13px] font-medium group relative overflow-hidden ${isActive(href)
-        ? "text-white"
-        : "text-white/50 hover:text-white/90 hover:bg-white/[0.06]"
+        ? "text-jasmine"
+        : "text-jasmine/50 hover:bg-jasmine/[0.05] hover:text-jasmine/90"
         }`}
     >
       {isActive(href) && (
-        <motion.div layoutId="admin-sidebar-active" className="absolute inset-0 bg-gradient-to-r from-purple-600/20 to-fuchsia-600/20 border border-white/10" />
+        <motion.div layoutId="admin-sidebar-active" className="absolute inset-0 rounded-xl border border-pomegranate/25 bg-pomegranate/15" />
       )}
-      <Icon className={`w-[18px] h-[18px] flex-shrink-0 z-10 transition-colors ${isActive(href) ? "text-purple-400" : "group-hover:text-white/80"}`} />
-      <span className="flex-1 truncate z-10" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>{label}</span>
+      <Icon className={`w-[18px] h-[18px] flex-shrink-0 z-10 transition-colors ${isActive(href) ? "text-pomegranate" : "group-hover:text-jasmine/80"}`} />
+      <span className="flex-1 truncate z-10">{label}</span>
       {badge && (
-        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full z-10 ${isActive(href) ? "bg-purple-500 text-white shadow-[0_0_10px_rgba(168,85,247,0.5)]" : "bg-white/10 text-white/60"}`}>
+        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full z-10 ${isActive(href) ? "bg-pomegranate text-jasmine" : "bg-jasmine/10 text-jasmine/60"}`}>
           {badge}
         </span>
       )}
@@ -75,7 +76,7 @@ export function AdminSidebar({ isOpen, setIsOpen }: AdminSidebarProps) {
             </p>
             <div className="mt-0.5 flex items-center gap-1.5">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
-              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/40">System</p>
+              <p className="text-xs text-jasmine/40">Signed in</p>
             </div>
           </div>
         </Link>
@@ -88,26 +89,26 @@ export function AdminSidebar({ isOpen, setIsOpen }: AdminSidebarProps) {
         <NavLink href="/dashboard/admin/organizations" icon={Building2} label="Clubs" />
         <NavLink href="/dashboard/admin/users" icon={Users} label="Users" />
         <NavLink href="/dashboard/admin/events" icon={Calendar} label="All events" />
-        <NavLink href="/dashboard/admin/settings" icon={Building2} label="Settings" />
+        <NavLink href="/dashboard/admin/settings" icon={Settings} label="Settings" />
       </nav>
 
       {/* User & Sign Out */}
       <div className="border-t border-white/[0.06] px-3 py-6 space-y-4 bg-white/[0.01]">
         <div className="flex items-center gap-3 px-3">
-          <div className="ring-2 ring-purple-500/20 rounded-full p-0.5">
+          <div className="rounded-full p-0.5 ring-1 ring-pomegranate/30">
             <UserAvatar avatarId={(session?.user as any)?.avatarId} name={session?.user?.name} size="sm" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-bold text-white/90 truncate" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>{session?.user?.name || "Super Admin"}</p>
-            <p className="text-[10px] text-white/20 truncate uppercase tracking-tighter">{session?.user?.email}</p>
+            <p className="truncate text-xs font-semibold text-jasmine/90">{session?.user?.name || "Admin"}</p>
+            <p className="truncate text-[10px] text-jasmine/35">{session?.user?.email}</p>
           </div>
         </div>
         <button
           onClick={() => signOut({ callbackUrl: "/auth/login" })}
-          className="flex items-center gap-3 px-3 py-3 rounded-xl transition-all duration-300 text-[10px] font-black w-full text-rose-400/60 hover:bg-rose-500/10 hover:text-rose-400 border border-white/5 hover:border-rose-500/20 uppercase tracking-widest"
+          className="flex w-full items-center gap-3 rounded-xl border border-jasmine/10 px-3 py-2.5 text-sm text-jasmine/50 transition hover:border-pomegranate/30 hover:bg-pomegranate/10 hover:text-[#f0a0a8]"
         >
           <LogOut className="w-3.5 h-3.5" />
-          <span>Sign Out</span>
+          <span>Sign out</span>
         </button>
       </div>
     </>
@@ -116,7 +117,7 @@ export function AdminSidebar({ isOpen, setIsOpen }: AdminSidebarProps) {
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex md:fixed md:left-0 md:top-0 md:h-screen md:w-64 md:flex-col bg-[#050508] border-r border-white/[0.06] shadow-2xl z-40">
+      <aside className="z-40 hidden border-r border-jasmine/10 bg-[#0a0b0f] shadow-2xl md:fixed md:left-0 md:top-0 md:flex md:h-screen md:w-64 md:flex-col">
         {sidebarContent}
       </aside>
 

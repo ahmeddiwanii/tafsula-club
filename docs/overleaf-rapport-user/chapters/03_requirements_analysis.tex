@@ -1,0 +1,77 @@
+\chapter{Requirements Analysis}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+This chapter identifies the actors of the Tafsula platform and formalizes the functional and non-functional requirements of the system, before presenting the global use case diagram that models the interactions between actors and the platform.
+
+\section{Identification of Actors}
+
+Four actors interact with the Tafsula platform, in addition to an unauthenticated visitor:
+
+\begin{table}[H]
+\centering
+\caption{Actors of the Tafsula platform}
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Actor} & \textbf{Role code} & \textbf{Description} \\
+\midrule
+Visitor & -- & Unauthenticated user browsing public pages (home, clubs, events). \\
+Public User & \texttt{REGULAR\_USER} & Registered user without an active club; can browse, register for public events, and request to join clubs. \\
+Member & \texttt{MEMBER} & Belongs to one or more clubs; uses the member dashboard (tasks, teams, events, points, news). \\
+Bureau (HR) & \texttt{HR} & Manages one active club: membership, recruitment, events, teams, tasks, points, news. \\
+Platform Admin & \texttt{SUPERADMIN} & Cross-organization oversight: club creation requests, user role assignment, platform-wide listings. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Functional Requirements}
+
+The functional requirements are grouped by module:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \textbf{Identity \& Access}: account registration, login, password reset, JWT-based session, role-based dashboard redirection.
+    \item \textbf{Public Discovery}: browse the home/catalog, browse public clubs and events, view club and event detail pages.
+    \item \textbf{Club Membership}: request to join a club via a recruitment form, accept an invite link, wait for bureau approval, switch between multiple active clubs, view a private member code.
+    \item \textbf{Bureau (HR) Management}: configure the recruitment form and points formula, invite members by email, approve/decline join requests, pause/remove members, add points to members, configure club settings.
+    \item \textbf{Events}: create/edit events with a visibility level (public, organization-only, members-only, private), manage registration and approval requests, manage attendance via QR code check-in.
+    \item \textbf{Teams \& Tasks}: create teams and assign members/leads, create and assign tasks, submit task work, approve/reject submissions with automatic points allocation.
+    \item \textbf{Club Life}: submit ideas/proposals for bureau review, publish and read club news, view assigned tasks and club points.
+    \item \textbf{Networking contacts}: members capture useful people for the club's future needs; the bureau manages the shared contact book and chooses visibility (\texttt{ORG} = bureau only, \texttt{MEMBERS} = all club members, \texttt{PRIVATE} = adder only).
+    \item \textbf{Public AI assistant}: visitors and signed-in users can ask the home-page chatbot about events, clubs, schedules, participation, joining a club, and creating an organization account; answers are grounded on live catalog data via Gemini.
+    \item \textbf{Platform Administration}: review and approve/reject club-creation requests, create and manage clubs, assign user roles, list all users and events across the platform.
+\end{itemize}
+
+\section{Non-Functional Requirements}
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \textbf{Security}: passwords hashed with \texttt{bcrypt}; session management via signed JWTs (NextAuth); every API route validates the caller's session and organization scope before performing an action.
+    \item \textbf{Multi-tenancy}: nearly all club-related data is scoped by \texttt{organizationId}, ensuring one club cannot access another club's data.
+    \item \textbf{Usability}: role-specific dashboards (admin, HR, member) with a consistent navigation structure and clear action labels.
+    \item \textbf{Performance}: server-rendered pages via Next.js App Router, with API route handlers optimized for the relational access patterns required by each dashboard.
+    \item \textbf{Maintainability}: business logic centralized in reusable library modules (e.g. \texttt{lib/membership.ts}, \texttt{lib/credits.ts}) rather than duplicated across API routes.
+    \item \textbf{Internationalization}: public marketing pages available in English, French, and Arabic.
+\end{itemize}
+
+\section{Use Case Diagram}
+
+Figure~\ref{fig:usecase} presents the global use case diagram of the Tafsula platform, showing the five actors (Visitor, Public User, Member, Bureau/HR, Platform Admin) and their respective use cases, grouped by functional package (Public Discovery, Identity, Club Membership, Events, Member Club Life, Bureau Management, Public AI Assistance, Platform Administration). The diagram was updated after delivery of the networking-contacts module and the Gemini-powered home assistant so that it matches the implemented product.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{figures/use_case_diagram.png}
+    \caption{Global use case diagram of the Tafsula platform}
+    \label{fig:usecase}
+\end{figure}
+
+Two relationship types are used in addition to simple associations:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \textbf{\texttt{<<include>>}}: a use case that systematically requires another to complete, e.g. \textit{Access role dashboard} includes \textit{Log in}.
+    \item \textbf{\texttt{<<extend>>}}: a use case that optionally extends another under a specific condition, e.g. \textit{Manage attendance \& QR} extends \textit{Add points to member} when an attendance scan triggers a points bonus.
+\end{itemize}
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+This chapter formalized the actors and the functional/non-functional requirements of Tafsula, synthesized in the global use case diagram. The next chapter translates these requirements into a concrete system design.

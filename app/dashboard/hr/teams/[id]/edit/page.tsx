@@ -4,25 +4,17 @@ import { useState, useEffect } from "react"
 import { useParams, useRouter } from "next/navigation"
 import { useSession } from "next-auth/react"
 import { HRLayout } from "@/components/layout/hr-layout"
-import { 
-  ArrowLeft, 
-  Users, 
-  Search, 
-  Shield, 
-  Plus, 
-  Target, 
+import {
+  ArrowLeft,
+  Users,
+  Search,
+  Shield,
+  Target,
   Trash2,
-  Zap,
-  MoreVertical,
-  Calendar,
-  Briefcase,
-  CheckCircle2,
-  AlertCircle,
-  Save,
-  Rocket,
-  UserPlus
+  UserMinus,
+  UserPlus,
+  X,
 } from "lucide-react"
-import { motion, AnimatePresence } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
@@ -46,10 +38,7 @@ interface TeamMember {
 interface TeamDirector {
   id: string
   userId: string
-  user: {
-    id: string
-    name: string
-  }
+  user: { id: string; name: string }
 }
 
 interface TeamTask {
@@ -57,7 +46,7 @@ interface TeamTask {
   title: string
   status: string
   priority: string
-  assignments: { userId: string, user: { name: string } }[]
+  assignments: { id: string; userId: string; user: { name: string } }[]
 }
 
 interface Team {
@@ -71,44 +60,47 @@ interface Team {
   tasks: TeamTask[]
 }
 
-export default function SquadCommandPage() {
+export default function TeamEditPage() {
   const router = useRouter()
   const { id: teamId } = useParams()
   const { data: session } = useSession()
-  
+
   const [team, setTeam] = useState<Team | null>(null)
   const [resources, setResources] = useState<Resource[]>([])
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState("")
   const [saving, setSaving] = useState(false)
-  
   const [editMode, setEditMode] = useState(false)
   const [formData, setFormData] = useState({ name: "", purpose: "", status: "" })
+  const [showAssignModal, setShowAssignModal] = useState<{
+    userId: string
+    userName: string
+  } | null>(null)
+  const [taskForm, setTaskForm] = useState({ title: "", description: "", priority: "MEDIUM" })
+  const [creatingTask, setCreatingTask] = useState(false)
 
   useEffect(() => {
     if (teamId) fetchData()
-  }, [teamId])
+  }, [teamId, session?.user?.organizationId])
 
   const fetchData = async () => {
     try {
       const [teamRes, usersRes] = await Promise.all([
         fetch(`/api/teams/${teamId}`),
-        fetch(`/api/users?organizationId=${session?.user.organizationId}`)
+        fetch(`/api/users?organizationId=${session?.user.organizationId}`),
       ])
-      
       const teamData = await teamRes.json()
       const usersData = await usersRes.json()
-      
       setTeam(teamData)
-      setResources(usersData)
+      setResources(Array.isArray(usersData) ? usersData : [])
       setFormData({
         name: teamData.name,
         purpose: teamData.purpose || "",
-        status: teamData.status
+        status: teamData.status,
       })
-      setLoading(false)
-    } catch (error) {
-      console.error("Error fetching squad intel:", error)
+    } catch {
+      toast.error("Could not load team")
+    } finally {
       setLoading(false)
     }
   }
@@ -119,15 +111,17 @@ export default function SquadCommandPage() {
       const res = await fetch(`/api/teams/${teamId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData)
+        body: JSON.stringify(formData),
       })
       if (res.ok) {
-        toast.success("Command Parameters Updated")
+        toast.success("Team details saved")
         setEditMode(false)
         fetchData()
+      } else {
+        toast.error("Could not save team")
       }
-    } catch (e) {
-      toast.error("Something went wrong")
+    } catch {
+      toast.error("Could not save team")
     } finally {
       setSaving(false)
     }
@@ -138,28 +132,27 @@ export default function SquadCommandPage() {
       const res = await fetch(`/api/teams/${teamId}/members`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId })
+        body: JSON.stringify({ userId }),
       })
       if (res.ok) {
-        toast.success("Member added")
+        toast.success("Member added to team")
         fetchData()
-      }
-    } catch (e) {
-      toast.error("Deployment Error")
+      } else toast.error("Could not add member")
+    } catch {
+      toast.error("Could not add member")
     }
   }
 
-  const handleRemoveMember = async (userId: string) => {
+  const handleRemoveMember = async (userId: string, name: string) => {
+    if (!window.confirm(`Remove ${name} from this team?`)) return
     try {
-      const res = await fetch(`/api/teams/${teamId}/members/${userId}`, {
-        method: "DELETE"
-      })
+      const res = await fetch(`/api/teams/${teamId}/members/${userId}`, { method: "DELETE" })
       if (res.ok) {
-        toast.success("Member removed")
+        toast.success("Member removed from team")
         fetchData()
-      }
-    } catch (e) {
-      toast.error("Recall Error")
+      } else toast.error("Could not remove member")
+    } catch {
+      toast.error("Could not remove member")
     }
   }
 
@@ -168,27 +161,44 @@ export default function SquadCommandPage() {
       const res = await fetch(`/api/teams/${teamId}/directors`, {
         method: isCurrentlyDirector ? "DELETE" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId })
+        body: JSON.stringify({ userId }),
       })
       if (res.ok) {
-        toast.success(isCurrentlyDirector ? "Lead removed" : "Set as team lead")
+        toast.success(isCurrentlyDirector ? "Team lead removed" : "Set as team lead")
         fetchData()
-      }
-    } catch (e) {
-      toast.error("Authority Update Failed")
+      } else toast.error("Could not update team lead")
+    } catch {
+      toast.error("Could not update team lead")
     }
   }
 
-  const filteredResources = resources.filter(r => 
-    r.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-    r.email.toLowerCase().includes(searchQuery.toLowerCase())
-  )
+  const handleRemoveTask = async (taskId: string, title: string) => {
+    if (!window.confirm(`Delete task “${title}”? Everyone assigned to it will lose it.`)) return
+    try {
+      const res = await fetch(`/api/teams/tasks/${taskId}`, { method: "DELETE" })
+      if (res.ok) {
+        toast.success("Task deleted")
+        fetchData()
+      } else toast.error("Could not delete task")
+    } catch {
+      toast.error("Could not delete task")
+    }
+  }
 
-  const [showAssignModal, setShowAssignModal] = useState<{ userId: string, userName: string } | null>(null)
-  const [taskForm, setTaskForm] = useState({ title: "", description: "", priority: "MEDIUM" })
-  const [creatingTask, setCreatingTask] = useState(false)
+  const handleUnassign = async (assignmentId: string, personName: string, taskTitle: string) => {
+    if (!window.confirm(`Unassign ${personName} from “${taskTitle}”?`)) return
+    try {
+      const res = await fetch(`/api/teams/tasks/assignment/${assignmentId}`, { method: "DELETE" })
+      if (res.ok) {
+        toast.success(`${personName} removed from task`)
+        fetchData()
+      } else toast.error("Could not unassign")
+    } catch {
+      toast.error("Could not unassign")
+    }
+  }
 
-  const handleDeployTask = async () => {
+  const handleCreateTask = async () => {
     if (!showAssignModal) return
     setCreatingTask(true)
     try {
@@ -198,443 +208,428 @@ export default function SquadCommandPage() {
         body: JSON.stringify({
           ...taskForm,
           teamId,
-          assignedUserIds: [showAssignModal.userId]
-        })
+          assignedUserIds: [showAssignModal.userId],
+        }),
       })
       if (res.ok) {
-        toast.success(`Task given to ${showAssignModal.userName.split(' ')[0]}`)
+        toast.success(`Task given to ${showAssignModal.userName.split(" ")[0]}`)
         setShowAssignModal(null)
         setTaskForm({ title: "", description: "", priority: "MEDIUM" })
         fetchData()
-      }
-    } catch (e) {
-      toast.error("Deployment Interrupted")
+      } else toast.error("Could not create task")
+    } catch {
+      toast.error("Could not create task")
     } finally {
       setCreatingTask(false)
     }
   }
 
-  if (loading || !team) return (
-     <HRLayout orgName="Loading...">
-        <div className="flex items-center justify-center h-[60vh]">
-          <div className="w-16 h-16 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin" />
-        </div>
-     </HRLayout>
+  const filteredResources = resources.filter(
+    (r) =>
+      r.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      r.email.toLowerCase().includes(searchQuery.toLowerCase()),
   )
+
+  if (loading || !team) {
+    return (
+      <HRLayout orgName="Loading…">
+        <div className="flex h-[50vh] items-center justify-center">
+          <div className="h-12 w-12 animate-spin rounded-full border-4 border-[#203b36]/15 border-t-[#203b36]" />
+        </div>
+      </HRLayout>
+    )
+  }
 
   return (
     <HRLayout orgName={session?.user.name || "Organization"}>
-      <div className="max-w-7xl mx-auto pb-20 relative z-10">
-        
-        {/* Header Section */}
-        <div className="flex flex-col md:flex-row items-end justify-between gap-6 mb-12">
-          <div className="flex-1 w-full">
-            <Button 
-              variant="ghost" 
-              onClick={() => router.push("/dashboard/hr/teams")}
-              className="mb-8 -ml-4 text-white/40 hover:text-white transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" /> Back to teams
-            </Button>
-            
-            <div className="flex items-start gap-6">
-               <div className="w-24 h-24 rounded-3xl bg-blue-600/10 border border-blue-500/20 flex items-center justify-center text-blue-500 shadow-2xl shadow-blue-500/5">
-                  <Rocket className="w-12 h-12" />
-               </div>
-               <div className="flex-1">
-                  {!editMode ? (
-                    <div className="group relative">
-                      <h1 className="text-6xl font-black text-white tracking-tighter mb-2" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                        {team.name}
-                      </h1>
-                      <div className="flex items-center gap-4">
-                         <p className="text-white/40 font-medium tracking-wide italic">{team.purpose || "No stated purpose"}</p>
-                         <button onClick={() => setEditMode(true)} className="p-2 opacity-0 group-hover:opacity-100 text-blue-400 hover:text-blue-300 transition-all">
-                            <Zap className="w-4 h-4" />
-                         </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="space-y-4 max-w-xl">
-                       <Input 
-                         value={formData.name}
-                         onChange={e => setFormData({...formData, name: e.target.value})}
-                         className="h-16 bg-white/[0.05] border-blue-500/30 text-3xl font-black rounded-2xl"
-                       />
-                       <Input 
-                         value={formData.purpose}
-                         onChange={e => setFormData({...formData, purpose: e.target.value})}
-                         className="h-12 bg-white/[0.03] border-white/10 text-white/60 rounded-xl"
-                       />
-                       <div className="flex gap-2">
-                          <Button onClick={handleUpdateTeam} disabled={saving} className="bg-blue-600 hover:bg-blue-700 h-10 px-6 font-black uppercase text-[10px] tracking-widest rounded-xl">Commit Changes</Button>
-                          <Button onClick={() => setEditMode(false)} variant="ghost" className="text-white/40 h-10 px-6 font-black uppercase text-[10px] tracking-widest">Abort</Button>
-                       </div>
-                    </div>
-                  )}
-               </div>
-            </div>
-          </div>
+      <div className="mx-auto max-w-6xl space-y-8 pb-16">
+        <div>
+          <Button
+            variant="ghost"
+            onClick={() => router.push("/dashboard/hr/teams")}
+            className="-ml-2 mb-4 text-[#737c74] hover:text-[#1e302d]"
+          >
+            <ArrowLeft className="mr-2 h-4 w-4" /> Back to teams
+          </Button>
 
-          <div className="flex gap-4">
-             <div className="px-6 py-4 rounded-2xl bg-white/[0.02] border border-white/[0.08] text-right">
-                <p className="text-[10px] font-black text-white/20 uppercase tracking-[0.2em] mb-1">Team status</p>
-                <div className="flex items-center gap-2 justify-end">
-                   <div className={`w-2 h-2 rounded-full ${team.status === 'active' ? 'bg-emerald-500' : 'bg-red-500'} animate-pulse`} />
-                   <span className="text-xs font-black text-white uppercase tracking-widest">{team.status}</span>
-                </div>
-             </div>
-             {team.eventId && (
-               <div className="px-6 py-4 rounded-2xl bg-purple-500/5 border border-purple-500/20 text-right">
-                  <p className="text-[10px] font-black text-purple-400/40 uppercase tracking-[0.2em] mb-1">Event Linked</p>
-                  <div className="flex items-center gap-2 justify-end">
-                     <Calendar className="w-4 h-4 text-purple-400" />
-                     <span className="text-xs font-black text-purple-400 uppercase tracking-widest leading-none">Bound</span>
+          <div className="rounded-2xl border border-[#e7e5dc] bg-white p-6 md:p-8">
+            {!editMode ? (
+              <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+                <div>
+                  <h1
+                    className="text-3xl font-semibold text-[#1e302d] md:text-4xl"
+                    style={{ fontFamily: "Fraunces, serif" }}
+                  >
+                    {team.name}
+                  </h1>
+                  <p className="mt-2 text-sm text-[#737c74]">
+                    {team.purpose || "No purpose set yet"}
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Badge className="border border-[#deddd3] bg-[#f5f4ef] text-[#1e302d] capitalize">
+                      {team.status || "active"}
+                    </Badge>
+                    {team.eventId && (
+                      <Badge className="border border-[#1F5C57]/20 bg-[#1F5C57]/10 text-[#1F5C57]">
+                        Linked to an event
+                      </Badge>
+                    )}
                   </div>
-               </div>
-             )}
+                </div>
+                <Button
+                  variant="outline"
+                  className="border-[#deddd3]"
+                  onClick={() => setEditMode(true)}
+                >
+                  Edit team details
+                </Button>
+              </div>
+            ) : (
+              <div className="max-w-xl space-y-3">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-[#737c74]">Team name</label>
+                  <Input
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    className="border-[#deddd3]"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-[#737c74]">Purpose</label>
+                  <Input
+                    value={formData.purpose}
+                    onChange={(e) => setFormData({ ...formData, purpose: e.target.value })}
+                    className="border-[#deddd3]"
+                    placeholder="What this team is for"
+                  />
+                </div>
+                <div className="flex gap-2 pt-1">
+                  <Button
+                    onClick={handleUpdateTeam}
+                    disabled={saving}
+                    className="hr-on-dark bg-[#203b36] text-white hover:bg-[#2d5148]"
+                  >
+                    {saving ? "Saving…" : "Save changes"}
+                  </Button>
+                  <Button variant="ghost" onClick={() => setEditMode(false)}>
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Main Orchestrator Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
-          
-          {/* Pool (Source) */}
-          <div className="lg:col-span-4 flex flex-col bg-white/[0.02] border border-white/[0.08] rounded-[2.5rem] backdrop-blur-xl overflow-hidden min-h-[600px]">
-             <div className="p-8 border-b border-white/[0.05] bg-white/[0.02]">
-                <div className="flex items-center justify-between mb-6">
-                   <div>
-                      <h3 className="text-xl font-black text-white tracking-tight leading-none" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>People</h3>
-                      <p className="text-[10px] font-black text-white/20 uppercase tracking-widest mt-2">Organization Resources</p>
-                   </div>
-                   <Badge className="bg-blue-500/10 text-blue-400 border-blue-500/20">{filteredResources.length} people</Badge>
-                </div>
-                <div className="relative group">
-                   <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/20 group-focus-within:text-blue-500 transition-colors" />
-                   <input 
-                     type="text"
-                     placeholder="Filter resources..."
-                     value={searchQuery}
-                     onChange={e => setSearchQuery(e.target.value)}
-                     className="w-full h-12 pl-12 pr-4 bg-white/[0.03] border-white/5 rounded-xl text-xs font-bold text-white focus:outline-none focus:border-blue-500/50 transition-all"
-                   />
-                </div>
-             </div>
+        <div className="grid gap-6 lg:grid-cols-12">
+          {/* Available people */}
+          <section className="lg:col-span-4 rounded-2xl border border-[#e7e5dc] bg-white overflow-hidden flex flex-col min-h-[420px]">
+            <div className="border-b border-[#e7e5dc] p-5">
+              <h2 className="text-lg font-semibold text-[#1e302d]" style={{ fontFamily: "Fraunces, serif" }}>
+                Club members
+              </h2>
+              <p className="mt-1 text-xs text-[#737c74]">Add people to this team</p>
+              <div className="relative mt-4">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737c74]" />
+                <input
+                  type="text"
+                  placeholder="Search by name or email"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="h-10 w-full rounded-xl border border-[#deddd3] bg-[#f5f4ef] pl-10 pr-3 text-sm text-[#1e302d] outline-none focus:border-[#1F5C57]"
+                />
+              </div>
+            </div>
+            <div className="flex-1 space-y-2 overflow-y-auto p-3">
+              {filteredResources.map((res) => {
+                const isOnTeam = team.members.some((m) => m.userId === res.id)
+                return (
+                  <div
+                    key={res.id}
+                    className={`flex items-center justify-between rounded-xl border border-[#e7e5dc] px-3 py-2.5 ${
+                      isOnTeam ? "bg-[#f5f4ef] opacity-60" : "bg-white"
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-[#1e302d]">{res.name}</p>
+                      <p className="truncate text-[11px] text-[#737c74]">{res.role}</p>
+                    </div>
+                    {!isOnTeam ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-8 shrink-0 border-[#deddd3] text-xs"
+                        onClick={() => handleAssignMember(res.id)}
+                      >
+                        <UserPlus className="mr-1 h-3.5 w-3.5" />
+                        Add
+                      </Button>
+                    ) : (
+                      <span className="text-[11px] font-medium text-[#1F5C57]">On team</span>
+                    )}
+                  </div>
+                )
+              })}
+              {filteredResources.length === 0 && (
+                <p className="py-10 text-center text-xs text-[#737c74]">No people match your search</p>
+              )}
+            </div>
+          </section>
 
-             <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
-                {filteredResources.map(res => {
-                  const isAssigned = team.members.some(m => m.userId === res.id)
+          {/* Team roster */}
+          <section className="lg:col-span-8 rounded-2xl border border-[#e7e5dc] bg-white p-5 md:p-6">
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-semibold text-[#1e302d]" style={{ fontFamily: "Fraunces, serif" }}>
+                  Team roster
+                </h2>
+                <p className="mt-1 text-xs text-[#737c74]">
+                  {team.members.length} member{team.members.length === 1 ? "" : "s"}
+                </p>
+              </div>
+              <Users className="h-5 w-5 text-[#1F5C57]" />
+            </div>
+
+            {team.members.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-[#deddd3] py-16 text-center">
+                <UserPlus className="mx-auto mb-3 h-8 w-8 text-[#deddd3]" />
+                <p className="text-sm text-[#737c74]">No one on this team yet</p>
+                <p className="mt-1 text-xs text-[#a0a59e]">Use Add on the left to bring someone in</p>
+              </div>
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {team.members.map((member) => {
+                  const isDirector = team.directors.some((d) => d.userId === member.userId)
                   return (
-                    <div 
-                      key={res.id} 
-                      className={`p-4 rounded-2xl bg-white/[0.03] border border-white/[0.05] flex items-center justify-between group/res hover:bg-white/[0.05] transition-all ${isAssigned ? 'opacity-40 cursor-default' : 'cursor-pointer'}`}
+                    <div
+                      key={member.id}
+                      className={`rounded-2xl border p-4 ${
+                        isDirector
+                          ? "border-[#1F5C57]/30 bg-[#1F5C57]/[0.04]"
+                          : "border-[#e7e5dc] bg-white"
+                      }`}
                     >
-                       <div className="flex items-center gap-4">
-                          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center text-white/40 font-black text-xs">
-                             {res.name[0]}
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div
+                            className={`hr-on-dark flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-semibold text-white ${
+                              isDirector ? "bg-pomegranate" : "bg-[#203b36]"
+                            }`}
+                          >
+                            {member.user.name[0]}
                           </div>
                           <div className="min-w-0">
-                             <p className="text-sm font-black text-white truncate">{res.name}</p>
-                             <p className="text-[10px] font-bold text-white/20 uppercase tracking-tighter">{res.role}</p>
+                            <p className="truncate text-sm font-semibold text-[#1e302d]">
+                              {member.user.name}
+                            </p>
+                            <p className="text-[11px] text-[#737c74]">
+                              {isDirector ? "Team lead" : "Member"}
+                            </p>
                           </div>
-                       </div>
-                       {!isAssigned && (
-                         <button 
-                           onClick={() => handleAssignMember(res.id)}
-                           className="p-2 rounded-xl bg-blue-500/10 text-blue-400 opacity-0 group-hover/res:opacity-100 hover:bg-blue-500 hover:text-white transition-all shadow-lg shadow-blue-500/20"
-                         >
-                            <UserPlus className="w-4 h-4" />
-                         </button>
-                       )}
+                        </div>
+                      </div>
+                      <div className="mt-4 flex flex-wrap gap-1.5">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-8 border-[#deddd3] text-xs"
+                          onClick={() =>
+                            setShowAssignModal({
+                              userId: member.userId,
+                              userName: member.user.name,
+                            })
+                          }
+                        >
+                          <Target className="mr-1 h-3.5 w-3.5" />
+                          Give task
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className={`h-8 text-xs ${
+                            isDirector
+                              ? "border-[#1F5C57]/30 text-[#1F5C57]"
+                              : "border-[#deddd3]"
+                          }`}
+                          onClick={() => handleToggleDirector(member.userId, isDirector)}
+                        >
+                          <Shield className="mr-1 h-3.5 w-3.5" />
+                          {isDirector ? "Remove lead" : "Make lead"}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-8 border-rose-200 text-xs text-rose-700 hover:bg-rose-50"
+                          onClick={() => handleRemoveMember(member.userId, member.user.name)}
+                        >
+                          <UserMinus className="mr-1 h-3.5 w-3.5" />
+                          Remove
+                        </Button>
+                      </div>
                     </div>
                   )
                 })}
-             </div>
+              </div>
+            )}
+          </section>
+        </div>
+
+        {/* Tasks */}
+        <section className="rounded-2xl border border-[#e7e5dc] bg-white p-5 md:p-6">
+          <div className="mb-5 flex items-center gap-3">
+            <div className="rounded-xl border border-[#1F5C57]/20 bg-[#1F5C57]/10 p-2 text-[#1F5C57]">
+              <Target className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-lg font-semibold text-[#1e302d]" style={{ fontFamily: "Fraunces, serif" }}>
+                Team tasks
+              </h2>
+              <p className="text-xs text-[#737c74]">
+                Delete a whole task, or unassign one person from it
+              </p>
+            </div>
           </div>
 
-          {/* Deployment Zone (Squad Setup) */}
-          <div className="lg:col-span-8 space-y-8">
-             <div className="bg-white/[0.02] border border-white/[0.08] rounded-[2.5rem] backdrop-blur-xl p-10 min-h-[600px] flex flex-col relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-blue-600/5 blur-[100px]" />
-                
-                <div className="flex items-center justify-between mb-10 relative z-10">
-                   <div>
-                      <h3 className="text-2xl font-black text-white tracking-tight flex items-center gap-3" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                         Team members
-                         <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 uppercase text-[9px] font-black tracking-widest">{team.members.length} Members</Badge>
-                      </h3>
-                      <p className="text-white/20 text-xs font-medium mt-1 uppercase tracking-widest">Who is on this team</p>
-                   </div>
-                   <div className="p-3 rounded-2xl bg-white/5 border border-white/10 text-white/20">
-                      <Users className="w-6 h-6" />
-                   </div>
-                </div>
+          {team.tasks.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-[#deddd3] py-12 text-center text-sm text-[#737c74]">
+              No tasks yet. Use <span className="font-medium text-[#1e302d]">Give task</span> on a
+              roster card.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {team.tasks.map((task) => (
+                <div
+                  key={task.id}
+                  className="rounded-2xl border border-[#e7e5dc] bg-[#faf9f5] p-4"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-semibold text-[#1e302d]">{task.title}</p>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                        <Badge
+                          className={`border text-[10px] ${
+                            task.priority === "HIGH" || task.priority === "URGENT"
+                              ? "border-rose-200 bg-rose-50 text-rose-700"
+                              : "border-[#deddd3] bg-white text-[#737c74]"
+                          }`}
+                        >
+                          {task.priority}
+                        </Badge>
+                        <span className="text-[11px] uppercase tracking-wide text-[#a0a59e]">
+                          {task.status}
+                        </span>
+                      </div>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-8 border-rose-200 text-xs text-rose-700 hover:bg-rose-50"
+                      onClick={() => handleRemoveTask(task.id, task.title)}
+                    >
+                      <Trash2 className="mr-1 h-3.5 w-3.5" />
+                      Delete task
+                    </Button>
+                  </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 relative z-10">
-                   <AnimatePresence>
-                      {team.members.map(member => {
-                        const isDirector = team.directors.some(d => d.userId === member.userId)
-                        return (
-                          <motion.div 
-                            key={member.id}
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.95 }}
-                            className={`p-6 rounded-3xl border transition-all duration-300 flex flex-col justify-between group/card ${
-                              isDirector 
-                              ? 'bg-blue-600/5 border-blue-500/30' 
-                              : 'bg-white/[0.03] border-white/5 hover:border-white/10'
-                            }`}
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {task.assignments.length === 0 ? (
+                      <p className="text-xs text-[#737c74]">No one assigned</p>
+                    ) : (
+                      task.assignments.map((as) => (
+                        <div
+                          key={as.id}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#deddd3] bg-white py-1 pl-2.5 pr-1 text-xs text-[#1e302d]"
+                        >
+                          {as.user.name}
+                          <button
+                            type="button"
+                            title={`Unassign ${as.user.name}`}
+                            onClick={() => handleUnassign(as.id, as.user.name, task.title)}
+                            className="rounded-full p-1 text-[#737c74] hover:bg-rose-50 hover:text-rose-700"
                           >
-                             <div className="flex items-start justify-between mb-8">
-                                <div className="flex items-center gap-4">
-                                   <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white font-black text-sm shadow-xl transition-all ${
-                                     isDirector ? 'bg-blue-600 shadow-blue-500/30' : 'bg-slate-700'
-                                   }`}>
-                                      {member.user.name[0]}
-                                   </div>
-                                   <div>
-                                      <p className="text-md font-black text-white">{member.user.name}</p>
-                                      <p className="text-[10px] font-bold text-white/20 uppercase tracking-widest">{member.user.role}</p>
-                                   </div>
-                                </div>
-                                <div className="flex gap-1 opacity-0 group-hover/card:opacity-100 transition-opacity">
-                                   <button 
-                                      onClick={() => setShowAssignModal({ userId: member.userId, userName: member.user.name })}
-                                      className="p-2 rounded-xl text-white/20 hover:text-emerald-400 hover:bg-emerald-500/10 transition-all"
-                                      title="Give task to person"
-                                   >
-                                      <Target className="w-4 h-4" />
-                                   </button>
-                                   <button 
-                                      onClick={() => handleToggleDirector(member.userId, isDirector)}
-                                      className={`p-2 rounded-xl transition-all ${isDirector ? 'text-blue-400 bg-blue-500/10' : 'text-white/20 hover:text-blue-400 hover:bg-white/5'}`}
-                                      title={isDirector ? "Remove lead" : "Appoint Director"}
-                                   >
-                                      <Shield className="w-4 h-4" />
-                                   </button>
-                                   <button 
-                                      onClick={() => handleRemoveMember(member.userId)}
-                                      className="p-2 rounded-xl text-white/20 hover:text-red-400 hover:bg-red-500/10 transition-all"
-                                      title="Remove member"
-                                   >
-                                      <Trash2 className="w-4 h-4" />
-                                   </button>
-                                </div>
-                             </div>
-
-                             <div className="flex items-center justify-between border-t border-white/5 pt-4">
-                                <span className={`text-[9px] font-black uppercase tracking-[0.2em] ${isDirector ? 'text-blue-400' : 'text-white/10'}`}>
-                                   {isDirector ? "Team leads" : "Assigned Asset"}
-                                </span>
-                                {isDirector && <div className="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.5)]" />}
-                             </div>
-                          </motion.div>
-                        )
-                      })}
-                   </AnimatePresence>
-                   
-                   {team.members.length === 0 && (
-                      <div className="md:col-span-2 py-20 flex flex-col items-center justify-center border-2 border-dashed border-white/5 rounded-[2rem] text-white/20">
-                         <UserPlus className="w-12 h-12 mb-4 opacity-10" />
-                         <p className="text-xs font-black uppercase tracking-[0.3em] text-center leading-loose">No members yet<br/>Approves from the Pool</p>
-                      </div>
-                   )}
-                </div>
-             </div>
-          </div>
-        </div>
-
-        {/* Tactical Intel Section (Tasks) */}
-        <div className="mt-12 space-y-8">
-           <div className="flex items-center gap-4 ml-2">
-              <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-                 <Target className="w-5 h-5" />
-              </div>
-              <h3 className="text-3xl font-black text-white tracking-tighter" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Tips</h3>
-           </div>
-
-           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 text-white">
-              {/* Squad Level Tasks */}
-              <div className="bg-white/[0.02] border border-white/[0.08] rounded-[2.5rem] p-10 backdrop-blur-xl">
-                 <div className="flex items-center justify-between mb-8">
-                    <p className="text-[10px] font-black text-white/40 uppercase tracking-[0.3em]">Team tasks</p>
-                    <Badge className="bg-emerald-500/10 text-emerald-400 border-none">{team.tasks.length} Active</Badge>
-                 </div>
-                 <div className="space-y-4">
-                    {team.tasks.map(task => (
-                      <div key={task.id} className="p-6 rounded-2xl bg-white/[0.03] border border-white/5 flex items-center justify-between group hover:bg-white/5 transition-all">
-                         <div>
-                            <p className="text-sm font-black text-white mb-1">{task.title}</p>
-                            <div className="flex items-center gap-3">
-                               <span className={`text-[8px] font-black px-2 py-0.5 rounded border ${
-                                 task.priority === 'HIGH' || task.priority === 'URGENT' ? 'border-red-500/30 text-red-400 bg-red-500/5' : 'border-white/10 text-white/20'
-                               }`}>{task.priority}</span>
-                               <span className="text-[9px] text-white/20 font-bold uppercase tracking-widest">{task.status}</span>
-                            </div>
-                         </div>
-                         <div className="flex -space-x-2">
-                            {task.assignments.slice(0, 3).map((as, i) => (
-                               <div key={i} className="w-7 h-7 rounded-lg bg-blue-600 border-2 border-[#0a0a0f] flex items-center justify-center text-[8px] font-black text-white" title={as.user.name}>
-                                  {as.user.name[0]}
-                               </div>
-                            ))}
-                            {task.assignments.length > 3 && (
-                               <div className="w-7 h-7 rounded-lg bg-white/10 border-2 border-[#0a0a0f] flex items-center justify-center text-[8px] font-black text-white/40">
-                                  +{task.assignments.length - 3}
-                               </div>
-                            )}
-                         </div>
-                      </div>
-                    ))}
-                    {team.tasks.length === 0 && <p className="text-xs text-white/10 italic text-center py-10 border border-dashed border-white/5 rounded-2xl uppercase tracking-widest">No primary objectives assigned</p>}
-                 </div>
-              </div>
-
-              {/* Personnel Performance Metrics */}
-              <div className="bg-white/[0.02] border border-white/[0.08] rounded-[2.5rem] p-10 backdrop-blur-xl">
-                 <div className="flex items-center justify-between mb-8">
-                    <p className="text-[10px] font-black text-white/40 uppercase tracking-[0.3em]">People</p>
-                    <span className="text-[10px] text-white/10 font-black tracking-widest uppercase">Overview</span>
-                 </div>
-                 <div className="space-y-4">
-                    {team.members.map(member => {
-                      const memberTasks = team.tasks.filter(t => t.assignments.some(a => a.userId === member.userId))
-                      return (
-                        <div key={member.id} className="flex items-center justify-between p-4 rounded-xl bg-white/[0.01] border border-white/5">
-                           <div className="flex items-center gap-3">
-                              <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-xs font-black text-white/20">
-                                 {member.user.name[0]}
-                              </div>
-                              <span className="text-xs font-bold text-white/60">{member.user.name}</span>
-                           </div>
-                           <div className="flex items-center gap-4">
-                              <div className="text-right">
-                                 <p className="text-[9px] font-black text-white/10 uppercase mb-0.5">Assigned tasks</p>
-                                 <p className="text-xs font-black text-blue-400">{memberTasks.length}</p>
-                              </div>
-                              <button className="p-2 text-white/10 hover:text-white transition-colors">
-                                 <ChevronRight className="w-4 h-4" />
-                              </button>
-                           </div>
+                            <X className="h-3.5 w-3.5" />
+                          </button>
                         </div>
-                      )
-                    })}
-                    {team.members.length === 0 && <p className="text-xs text-white/10 italic text-center py-10 border border-dashed border-white/5 rounded-2xl uppercase tracking-widest">Awaiting personnel deployment</p>}
-                 </div>
-              </div>
-           </div>
-        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
 
-      {/* Direct Mission Deployment Modal */}
-      <AnimatePresence>
-        {showAssignModal && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <motion.div 
-               initial={{ opacity: 0 }}
-               animate={{ opacity: 1 }}
-               exit={{ opacity: 0 }}
-               className="absolute inset-0 bg-black/90 backdrop-blur-xl" 
-               onClick={() => setShowAssignModal(null)}
-            />
-            <motion.div 
-               initial={{ opacity: 0, scale: 0.9, y: 20 }}
-               animate={{ opacity: 1, scale: 1, y: 0 }}
-               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-               className="relative w-full max-w-lg bg-[#0a0a10] border border-emerald-500/20 rounded-[2.5rem] shadow-2xl p-10 overflow-hidden"
+      {showAssignModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <button
+            type="button"
+            className="absolute inset-0 bg-[#1e302d]/50 backdrop-blur-sm"
+            aria-label="Close"
+            onClick={() => setShowAssignModal(null)}
+          />
+          <div className="relative w-full max-w-md rounded-2xl border border-[#e7e5dc] bg-white p-6 shadow-xl">
+            <h3
+              className="text-xl font-semibold text-[#1e302d]"
+              style={{ fontFamily: "Fraunces, serif" }}
             >
-               <div className="absolute top-0 left-0 w-full h-1.5 bg-emerald-600" />
-               <div className="flex items-center gap-4 mb-10">
-                  <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
-                     <Target className="w-8 h-8 text-emerald-500" />
-                  </div>
-                  <div>
-                     <h3 className="text-2xl font-black text-white leading-tight uppercase tracking-tighter" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Give a task</h3>
-                     <p className="text-emerald-400/40 text-[10px] font-black uppercase tracking-widest mt-0.5 mt-1">Target: {showAssignModal.userName}</p>
-                  </div>
-               </div>
+              Give a task
+            </h3>
+            <p className="mt-1 text-sm text-[#737c74]">To {showAssignModal.userName}</p>
 
-               <div className="space-y-6">
-                  <div className="space-y-2">
-                     <label className="text-[10px] font-black text-white/20 uppercase tracking-[0.2em] ml-1">Task title</label>
-                     <Input 
-                        placeholder="e.g., Conduct Security Audit"
-                        value={taskForm.title}
-                        onChange={e => setTaskForm({...taskForm, title: e.target.value})}
-                        className="h-14 bg-white/5 border-white/10 text-white rounded-xl focus:border-emerald-500/50"
-                     />
-                  </div>
-
-                  <div className="space-y-2">
-                     <label className="text-[10px] font-black text-white/20 uppercase tracking-[0.2em] ml-1">Details</label>
-                     <Input 
-                        placeholder="Detailed instructions for the asset..."
-                        value={taskForm.description}
-                        onChange={e => setTaskForm({...taskForm, description: e.target.value})}
-                        className="h-14 bg-white/5 border-white/10 text-white rounded-xl focus:border-emerald-500/50"
-                     />
-                  </div>
-
-                  <div className="space-y-2">
-                     <label className="text-[10px] font-black text-white/20 uppercase tracking-[0.2em] ml-1">Priority Level</label>
-                     <div className="grid grid-cols-3 gap-3">
-                        {['LOW', 'MEDIUM', 'HIGH'].map(p => (
-                          <button 
-                            key={p}
-                            onClick={() => setTaskForm({...taskForm, priority: p})}
-                            className={`h-12 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all ${
-                              taskForm.priority === p 
-                              ? 'bg-emerald-600 border-emerald-500 text-white shadow-lg shadow-emerald-600/20' 
-                              : 'bg-white/5 border-white/5 text-white/20 hover:border-white/10'
-                            }`}
-                          >
-                             {p}
-                          </button>
-                        ))}
-                     </div>
-                  </div>
-
-                  <div className="flex gap-4 pt-6">
-                     <Button 
-                        onClick={() => setShowAssignModal(null)}
-                        variant="ghost" 
-                        className="flex-1 h-16 rounded-2xl text-white/20 hover:text-white uppercase font-black text-[10px] tracking-widest"
-                     >
-                        Abort
-                     </Button>
-                     <Button 
-                        onClick={handleDeployTask}
-                        disabled={creatingTask || !taskForm.title}
-                        className="flex-1 h-16 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white uppercase font-black text-[10px] tracking-widest shadow-xl shadow-emerald-600/20"
-                     >
-                        {creatingTask ? "Saving…" : "Create task"}
-                     </Button>
-                  </div>
-               </div>
-            </motion.div>
+            <div className="mt-5 space-y-4">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#737c74]">Task title</label>
+                <Input
+                  placeholder="e.g. Prepare welcome pack"
+                  value={taskForm.title}
+                  onChange={(e) => setTaskForm({ ...taskForm, title: e.target.value })}
+                  className="border-[#deddd3]"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#737c74]">Details</label>
+                <Input
+                  placeholder="Short instructions"
+                  value={taskForm.description}
+                  onChange={(e) => setTaskForm({ ...taskForm, description: e.target.value })}
+                  className="border-[#deddd3]"
+                />
+              </div>
+              <div>
+                <label className="mb-2 block text-xs font-medium text-[#737c74]">Priority</label>
+                <div className="grid grid-cols-3 gap-2">
+                  {["LOW", "MEDIUM", "HIGH"].map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => setTaskForm({ ...taskForm, priority: p })}
+                      className={`h-10 rounded-xl text-xs font-semibold border transition-colors ${
+                        taskForm.priority === p
+                          ? "hr-on-dark border-[#203b36] bg-[#203b36] text-white"
+                          : "border-[#deddd3] bg-white text-[#737c74] hover:border-[#203b36]/40"
+                      }`}
+                    >
+                      {p === "LOW" ? "Low" : p === "MEDIUM" ? "Medium" : "High"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="flex gap-2 pt-2">
+                <Button variant="ghost" className="flex-1" onClick={() => setShowAssignModal(null)}>
+                  Cancel
+                </Button>
+                <Button
+                  className="hr-on-dark flex-1 bg-[#203b36] text-white hover:bg-[#2d5148]"
+                  disabled={creatingTask || !taskForm.title.trim()}
+                  onClick={handleCreateTask}
+                >
+                  {creatingTask ? "Creating…" : "Create task"}
+                </Button>
+              </div>
+            </div>
           </div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
     </HRLayout>
-  )
-}
-
-function ChevronRight(props: any) {
-  return (
-    <svg
-      {...props}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="m9 18 6-6-6-6" />
-    </svg>
   )
 }

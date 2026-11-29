@@ -79,10 +79,10 @@ export default function NewOrganizationPage() {
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-white mb-2" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-              New Organization
+            <h1 className="text-3xl font-bold tracking-tight text-white mb-2" style={{ fontFamily: "Fraunces, serif" }}>
+              Create club
             </h1>
-            <p className="text-white/60">Manually provision an organization and its HR manager.</p>
+            <p className="text-white/60">Add a club and optionally assign an HR lead.</p>
           </div>
           <Button variant="outline" asChild className="border-white/10 bg-white/5 hover:bg-white/10 text-white">
             <Link href="/dashboard/admin/organizations">Back to List</Link>
@@ -94,7 +94,7 @@ export default function NewOrganizationPage() {
           animate={{ opacity: 1, y: 0 }}
           className="rounded-2xl border border-white/10 bg-[#0f0f18] relative overflow-hidden"
         >
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500" />
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-pomegranate via-saffron to-tile" />
           
           <div className="p-8">
             {error && (
@@ -184,10 +184,10 @@ export default function NewOrganizationPage() {
                 <Button 
                   type="submit" 
                   disabled={isLoading || success} 
-                  className="bg-gradient-to-r from-purple-500 to-fuchsia-500 hover:from-purple-600 hover:to-fuchsia-600 text-white h-12 px-8 font-medium gap-2 border-0"
+                  className="bg-pomegranate hover:bg-pomegranate/90 text-jasmine h-12 px-8 font-medium gap-2 border-0"
                 >
-                  {isLoading ? "Provisioning..." : (
-                    <>Create Organization <ArrowRight className="w-4 h-4" /></>
+                  {isLoading ? "Saving…" : (
+                    <>Create club <ArrowRight className="w-4 h-4" /></>
                   )}
                 </Button>
               </div>

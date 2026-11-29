@@ -1,0 +1,74 @@
+\chapter{Appendices}
+
+\section{Environment Variables}
+
+\begin{table}[H]
+\centering
+\caption{Key environment variables used by the Tafsula platform}
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Variable} & \textbf{Purpose} \\
+\midrule
+\texttt{DATABASE\_URL} / \texttt{DIRECT\_URL} & PostgreSQL connection strings (Prisma) \\
+\texttt{NEXTAUTH\_SECRET} / \texttt{NEXTAUTH\_URL} & NextAuth session signing and base URL \\
+\texttt{NEXT\_PUBLIC\_APP\_URL} & Public base URL used in generated links (invites, emails) \\
+\texttt{SMTP\_HOST} / \texttt{SMTP\_PORT} / \texttt{SMTP\_USER} / \texttt{SMTP\_PASS} / \texttt{SMTP\_FROM} & Optional SMTP configuration for transactional emails \\
+\texttt{GEMINI\_API\_KEY} / \texttt{GEMINI\_MODEL} & Home Ask Tafsula assistant (server-side Gemini) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Contact Visibility Enumeration}
+
+\begin{table}[H]
+\centering
+\caption{Values of contact.visibility}
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Value} & \textbf{Meaning} \\
+\midrule
+\texttt{PRIVATE} & Only the member who added the contact (HR can still manage it) \\
+\texttt{ORG} & Bureau / HR only -- organization network \\
+\texttt{MEMBERS} & Visible to all accepted members of the club \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Member Status Enumeration}
+
+\begin{table}[H]
+\centering
+\caption{Values of the member\_status enumeration}
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Status} & \textbf{Meaning} \\
+\midrule
+\texttt{TEST\_PENDING} & Legacy state retained in the schema \\
+\texttt{AWAITING\_HR} & Join request submitted, pending bureau review \\
+\texttt{ACCEPTED} & Active membership \\
+\texttt{REJECTED} & Join request declined, or membership removed \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Glossary}
+
+\begin{table}[H]
+\centering
+\caption{Glossary of domain-specific terms}
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Term} & \textbf{Meaning} \\
+\midrule
+Organization / Club & A tenant on the Tafsula platform \\
+Bureau / HR & The management team of a club \\
+Membership & The link between a user and a club, carrying a status \\
+Active organization & The club referenced by \texttt{user.organizationId} \\
+\texttt{modulesJson} & JSON configuration blob on \texttt{Organization} holding the recruitment form and points formula \\
+Networking contact & External person saved by a member/HR for future club needs, with visibility scope \\
+Ask Tafsula & Home-page Gemini chatbot grounded on live clubs/events data \\
+Credits / Points & The reward ledger tracked per user per organization (\texttt{MemberCredit}) \\
+Freeze & Temporarily pausing a member's dashboard access without removing them \\
+\bottomrule
+\end{tabularx}
+\end{table}

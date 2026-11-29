@@ -227,7 +227,7 @@ export default function CreateTaskPage() {
                         onClick={() => setFormData({ ...formData, priority: p })}
                         className={`h-11 rounded-xl border text-xs font-semibold transition-all ${
                           selected
-                            ? "border-[#203b36] bg-[#203b36] text-white"
+                            ? "hr-on-dark border-[#203b36] bg-[#203b36] text-white"
                             : "border-[#deddd3] bg-[#fbfaf7] text-[#53635a] hover:border-[#203b36]/40 hover:text-[#1e302d]"
                         }`}
                       >
@@ -345,7 +345,7 @@ export default function CreateTaskPage() {
 
               <Button
                 disabled={submitting || !formData.title || !formData.teamId}
-                className="mt-6 h-12 w-full rounded-xl bg-[#203b36] text-sm font-semibold text-white hover:bg-[#2d5148] disabled:opacity-40"
+                className="hr-on-dark mt-6 h-12 w-full rounded-xl bg-[#203b36] text-sm font-semibold text-white hover:bg-[#2d5148] disabled:opacity-40"
               >
                 {submitting ? (
                   "Saving…"

@@ -19,7 +19,7 @@ export default function MembersPage() {
   const [members, setMembers] = useState<MemberData[]>([])
   const [filteredMembers, setFilteredMembers] = useState<MemberData[]>([])
   const [searchQuery, setSearchQuery] = useState("")
-  const [filterType, setFilterType] = useState<"all" | "completed" | "pending">("all")
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "waiting" | "rejected">("all")
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -38,13 +38,18 @@ export default function MembersPage() {
         (m) => m.name.toLowerCase().includes(q) || m.email.toLowerCase().includes(q),
       )
     }
-    if (filterType !== "all") {
-      filtered = filtered.filter((m) =>
-        filterType === "completed" ? m.testCompleted : !m.testCompleted,
-      )
+    if (statusFilter !== "all") {
+      filtered = filtered.filter((m) => {
+        if (statusFilter === "active") {
+          return m.memberStatus === "ACCEPTED" || !m.memberStatus
+        }
+        if (statusFilter === "waiting") return m.memberStatus === "AWAITING_HR"
+        if (statusFilter === "rejected") return m.memberStatus === "REJECTED"
+        return true
+      })
     }
     setFilteredMembers(filtered)
-  }, [searchQuery, members, filterType])
+  }, [searchQuery, members, statusFilter])
 
   const fetchMembers = async () => {
     try {
@@ -57,8 +62,6 @@ export default function MembersPage() {
         id: member.id,
         name: member.name,
         email: member.email,
-        dominantType: member.results[0]?.dominantType || null,
-        testCompleted: member.results.length > 0,
         memberStatus: member.memberStatus,
       }))
       setMembers(formattedMembers)
@@ -70,26 +73,11 @@ export default function MembersPage() {
     }
   }
 
-  const typeLabel = (type: string | null) => {
-    switch (type) {
-      case "D":
-        return "Dominant (D)"
-      case "I":
-        return "Influencer (I)"
-      case "S":
-        return "Steady (S)"
-      case "C":
-        return "Careful (C)"
-      default:
-        return "No result yet"
-    }
-  }
-
   const statusPill = (m: MemberData) => {
     if (m.memberStatus === "REJECTED")
       return { label: "Rejected", cls: "bg-rose-50 text-rose-700 border-rose-200" }
     if (m.memberStatus === "AWAITING_HR")
-      return { label: "Needs review", cls: "bg-violet-50 text-violet-700 border-violet-200" }
+      return { label: "Needs review", cls: "bg-amber-50 text-amber-800 border-amber-200" }
     if (m.memberStatus === "TEST_PENDING")
       return { label: "Invited", cls: "bg-amber-50 text-amber-700 border-amber-200" }
     return { label: "Active", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" }
@@ -143,12 +131,12 @@ export default function MembersPage() {
           {
             target: "members-search",
             title: "Find someone",
-            body: "Search by name or email. Filter by who finished the DISC test.",
+            body: "Search by name or email, or filter by status.",
           },
           {
             target: "members-list",
             title: "Member cards",
-            body: "Open a profile to see details, or remind someone to finish their test.",
+            body: "Open a profile to see details and manage access.",
           },
         ]}
       />
@@ -176,7 +164,7 @@ export default function MembersPage() {
             </Button>
             <Button
               asChild
-              className="h-11 w-full rounded-xl bg-[#203b36] text-white hover:bg-[#2d5148] sm:w-auto"
+              className="hr-on-dark h-11 w-full rounded-xl bg-[#203b36] text-white hover:bg-[#2d5148] sm:w-auto"
             >
               <Link href="/dashboard/hr/members/invite" className="inline-flex items-center gap-2">
                 <Mail className="h-4 w-4" />
@@ -206,17 +194,18 @@ export default function MembersPage() {
             {(
               [
                 { id: "all", label: "All" },
-                { id: "completed", label: "Test done" },
-                { id: "pending", label: "Test pending" },
+                { id: "active", label: "Active" },
+                { id: "waiting", label: "Needs review" },
+                { id: "rejected", label: "Removed" },
               ] as const
             ).map((f) => (
               <button
                 key={f.id}
                 type="button"
-                onClick={() => setFilterType(f.id)}
+                onClick={() => setStatusFilter(f.id)}
                 className={`h-10 rounded-xl border px-4 text-xs font-semibold ${
-                  filterType === f.id
-                    ? "border-[#203b36] bg-[#203b36] text-white"
+                  statusFilter === f.id
+                    ? "hr-on-dark border-[#203b36] bg-[#203b36] text-white"
                     : "border-[#deddd3] bg-white text-[#53635a]"
                 }`}
               >
@@ -257,15 +246,6 @@ export default function MembersPage() {
                       <Badge className={`shrink-0 border text-[10px] font-semibold ${pill.cls}`}>
                         {pill.label}
                       </Badge>
-                    </div>
-
-                    <div className="mb-4 rounded-xl border border-[#eeebe3] bg-[#fbfaf7] px-3 py-2.5">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#8b938a]">
-                        DISC result
-                      </p>
-                      <p className="mt-0.5 text-sm font-medium text-[#1e302d]">
-                        {typeLabel(member.dominantType)}
-                      </p>
                     </div>
 
                     {member.memberStatus === "AWAITING_HR" ? (
@@ -313,7 +293,7 @@ export default function MembersPage() {
                       </div>
                     ) : (
                       <Button
-                        className="h-11 w-full rounded-xl bg-[#203b36] text-white hover:bg-[#2d5148]"
+                        className="hr-on-dark h-11 w-full rounded-xl bg-[#203b36] text-white hover:bg-[#2d5148]"
                         onClick={() => router.push(`/dashboard/hr/members/${member.id}`)}
                       >
                         <Eye className="mr-2 h-4 w-4" />

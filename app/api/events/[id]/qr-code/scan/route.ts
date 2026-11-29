@@ -4,6 +4,9 @@ import { prisma } from "../../../../../../lib/db"
 import type { NextRequest } from "next/server"
 import { updateMemberCredits } from "@/lib/credits"
 import { calcAttendancePoints, resolvePointsFormula } from "@/lib/points"
+import { geofenceFromPoints, haversineMeters, isValidLatLng } from "@/lib/geo"
+
+const SEED_CHECKINS = 5
 
 export async function POST(
   req: NextRequest,
@@ -18,10 +21,23 @@ export async function POST(
   try {
     const body = await req.json().catch(() => ({}))
     const qrCode = body.qrCode || body.code
+    const lat = body.lat ?? body.latitude
+    const lng = body.lng ?? body.longitude
     const { id: eventId } = await params
 
     if (!qrCode) {
       return NextResponse.json({ error: "QR code is required" }, { status: 400 })
+    }
+
+    if (!isValidLatLng(lat, lng)) {
+      return NextResponse.json(
+        {
+          error:
+            "Location is required to check in. Allow GPS on your phone and try again.",
+          needsLocation: true,
+        },
+        { status: 400 },
+      )
     }
 
     const qrCodeRecord = await prisma.eventQRCode.findUnique({
@@ -33,6 +49,9 @@ export async function POST(
             title: true,
             startAt: true,
             organizationId: true,
+            geofenceLat: true,
+            geofenceLng: true,
+            geofenceRadiusM: true,
             organization: { select: { modulesJson: true, name: true } },
           },
         },
@@ -50,7 +69,6 @@ export async function POST(
     const event = qrCodeRecord.event
     const scannedAt = new Date()
 
-    // Must be member of the club (accepted) — registration optional for walk-ups
     const membership = await prisma.organizationMembership.findUnique({
       where: {
         userId_organizationId: {
@@ -94,6 +112,63 @@ export async function POST(
       })
     }
 
+    // GPS geofence: first N successful check-ins seed the venue range
+    const priorWithGps = await prisma.eventAttendance.findMany({
+      where: {
+        eventId,
+        status: "ATTENDED",
+        checkInLat: { not: null },
+        checkInLng: { not: null },
+        NOT: { userId: session.user.id },
+      },
+      orderBy: { checkInTime: "asc" },
+      take: SEED_CHECKINS,
+      select: { checkInLat: true, checkInLng: true },
+    })
+
+    let fenceLat = event.geofenceLat
+    let fenceLng = event.geofenceLng
+    let fenceRadius = event.geofenceRadiusM
+
+    if (priorWithGps.length >= SEED_CHECKINS) {
+      if (
+        fenceLat == null ||
+        fenceLng == null ||
+        fenceRadius == null ||
+        !Number.isFinite(fenceLat) ||
+        !Number.isFinite(fenceLng) ||
+        !Number.isFinite(fenceRadius)
+      ) {
+        const fence = geofenceFromPoints(
+          priorWithGps.map((p) => ({ lat: p.checkInLat!, lng: p.checkInLng! })),
+        )
+        fenceLat = fence.lat
+        fenceLng = fence.lng
+        fenceRadius = fence.radiusM
+        await prisma.event.update({
+          where: { id: eventId },
+          data: {
+            geofenceLat: fenceLat,
+            geofenceLng: fenceLng,
+            geofenceRadiusM: fenceRadius,
+          },
+        })
+      }
+
+      const distanceM = haversineMeters(fenceLat!, fenceLng!, lat, lng)
+      if (distanceM > fenceRadius!) {
+        return NextResponse.json(
+          {
+            error: "You are not at the event. Check-in declined — move closer to the venue and try again.",
+            declined: true,
+            distanceM: Math.round(distanceM),
+            allowedRadiusM: Math.round(fenceRadius!),
+          },
+          { status: 403 },
+        )
+      }
+    }
+
     const formula = resolvePointsFormula(event.organization.modulesJson)
     const { points, breakdown } = calcAttendancePoints({
       formula,
@@ -112,6 +187,8 @@ export async function POST(
         scannerUserId: session.user.id,
         qrCodeId: qrCodeRecord.id,
         pointsAwarded: points,
+        checkInLat: lat,
+        checkInLng: lng,
       },
       create: {
         eventId,
@@ -122,8 +199,27 @@ export async function POST(
         scannerUserId: session.user.id,
         qrCodeId: qrCodeRecord.id,
         pointsAwarded: points,
+        checkInLat: lat,
+        checkInLng: lng,
       },
     })
+
+    // After the 5th seed check-in, lock geofence if not already set
+    if (priorWithGps.length + 1 >= SEED_CHECKINS && (event.geofenceLat == null || event.geofenceRadiusM == null)) {
+      const seeds = [
+        ...priorWithGps.map((p) => ({ lat: p.checkInLat!, lng: p.checkInLng! })),
+        { lat, lng },
+      ].slice(0, SEED_CHECKINS)
+      const fence = geofenceFromPoints(seeds)
+      await prisma.event.update({
+        where: { id: eventId },
+        data: {
+          geofenceLat: fence.lat,
+          geofenceLng: fence.lng,
+          geofenceRadiusM: fence.radiusM,
+        },
+      })
+    }
 
     await prisma.eventQRCode.update({
       where: { code: qrCode },

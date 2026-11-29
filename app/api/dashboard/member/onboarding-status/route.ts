@@ -31,8 +31,24 @@ export async function GET() {
 
     const memberStatus = await getMemberStatus(session.user.id)
 
+    let frozen = false
+    if (user.organizationId) {
+      const membership = await prisma.organizationMembership.findUnique({
+        where: {
+          userId_organizationId: { userId: user.id, organizationId: user.organizationId },
+        },
+        select: { answersJson: true },
+      })
+      const answers =
+        membership?.answersJson && typeof membership.answersJson === "object"
+          ? (membership.answersJson as Record<string, unknown>)
+          : {}
+      frozen = Boolean(answers.frozen)
+    }
+
     return NextResponse.json({
       memberStatus,
+      frozen,
       organizationId: user.organizationId,
       organizationName: user.organization?.name ?? null,
       testCompleted: user.result.length > 0,

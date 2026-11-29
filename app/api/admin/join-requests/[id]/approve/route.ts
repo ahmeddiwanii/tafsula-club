@@ -5,15 +5,17 @@ import bcrypt from "bcryptjs"
 import { sendInviteEmail } from "@/lib/email"
 import { v4 as uuidv4 } from "uuid"
 
-export async function POST(req: Request, { params }: { params: { id: string } }) {
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await getAuthSession()
     if (!session || session.user.role !== "SUPERADMIN") {
       return new NextResponse("Unauthorized", { status: 401 })
     }
 
+    const { id } = await params
+
     const request = await prisma.organizationJoinRequest.findUnique({
-      where: { id: params.id }
+      where: { id }
     })
 
     if (!request || request.status !== "PENDING") {
@@ -34,6 +36,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
           id: orgId,
           name: request.orgName,
           createdById: session.user.id,
+          updatedAt: new Date(),
         }
       })
       
@@ -64,7 +67,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
 
       // Update Request
       await tx.organizationJoinRequest.update({
-        where: { id: params.id },
+        where: { id },
         data: {
           status: "APPROVED",
           reviewedAt: new Date(),

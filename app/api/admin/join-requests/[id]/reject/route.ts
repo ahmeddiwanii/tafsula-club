@@ -3,15 +3,17 @@ import { NextResponse } from "next/server"
 import { prisma } from "@/lib/db"
 import { sendRejectionEmail } from "@/lib/email"
 
-export async function POST(req: Request, { params }: { params: { id: string } }) {
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await getAuthSession()
     if (!session || session.user.role !== "SUPERADMIN") {
       return new NextResponse("Unauthorized", { status: 401 })
     }
 
+    const { id } = await params
+
     const request = await prisma.organizationJoinRequest.findUnique({
-      where: { id: params.id }
+      where: { id }
     })
 
     if (!request || request.status !== "PENDING") {
@@ -19,7 +21,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     }
 
     await prisma.organizationJoinRequest.update({
-      where: { id: params.id },
+      where: { id },
       data: {
         status: "REJECTED",
         reviewedAt: new Date(),

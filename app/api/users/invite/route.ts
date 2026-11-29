@@ -1,93 +1,114 @@
 import { getAuthSession } from "@/lib/request-auth"
 import { NextResponse } from "next/server"
-import crypto from "crypto"
-import { hash } from "bcryptjs"
+import { randomBytes } from "crypto"
 
-import { authOptions, UserRole } from "../../../../lib/auth"
+import { UserRole } from "../../../../lib/auth"
 import { prisma } from "../../../../lib/db"
-import { sendInviteEmail } from "../../../../lib/email"
-import { setMemberStatus } from "../../../../lib/member-status-db"
+import { sendClubInviteLinkEmail } from "../../../../lib/email"
+import { getAppUrl } from "@/lib/app-url"
 
+/**
+ * HR invites someone by email with a join link.
+ * No account is created here — they sign in or sign up on the invite page.
+ */
 export async function POST(req: Request) {
   try {
     const session = await getAuthSession()
     if (!session || (session.user.role !== UserRole.SUPERADMIN && session.user.role !== UserRole.HR)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
     }
-    const { name, email, role, organizationId } = await req.json()
-    let finalRole = role
-    let finalOrganizationId = organizationId
-    // HR can only invite MEMBER to their own organization
-    if (session.user.role === UserRole.HR) {
-      finalRole = UserRole.MEMBER
-      finalOrganizationId = session.user.organizationId
+
+    const body = await req.json().catch(() => ({} as { email?: string; name?: string; note?: string; organizationId?: string }))
+    const email = String(body.email || "")
+      .trim()
+      .toLowerCase()
+
+    if (!email || !email.includes("@")) {
+      return NextResponse.json({ error: "A valid email is required" }, { status: 400 })
     }
-    // Validate role
-    if (!finalRole || !Object.values(UserRole).includes(finalRole)) {
-      return NextResponse.json({ error: "Invalid role" }, { status: 400 })
+
+    const orgId =
+      session.user.role === UserRole.HR ? session.user.organizationId : body.organizationId
+
+    if (!orgId) {
+      return NextResponse.json({ error: "Organization is required" }, { status: 400 })
     }
-    // Validate organizationId for MEMBER/HR
-    if ((finalRole === UserRole.MEMBER || finalRole === UserRole.HR) && !finalOrganizationId) {
-      return NextResponse.json({ error: "Organization is required for this role" }, { status: 400 })
+
+    const org = await prisma.organization.findUnique({
+      where: { id: orgId },
+      select: { id: true, name: true, modulesJson: true },
+    })
+    if (!org) {
+      return NextResponse.json({ error: "Club not found" }, { status: 404 })
     }
-    // Check if user already exists
-    const existingUser = await prisma.user.findUnique({ where: { email } })
-    if (existingUser) {
-      return NextResponse.json({ error: "A user with this email already exists." }, { status: 400 })
+
+    const existing = await prisma.user.findUnique({
+      where: { email },
+      select: {
+        id: true,
+        memberships: {
+          where: { organizationId: orgId, status: "ACCEPTED" },
+          select: { id: true },
+        },
+      },
+    })
+    if (existing?.memberships?.length) {
+      return NextResponse.json(
+        { error: "This person is already a member of your club." },
+        { status: 400 },
+      )
     }
-    // Generate a random password (should be sent to the user)
-    const generatedPassword = crypto.randomBytes(8).toString("base64")
-    const hashedPassword = await hash(generatedPassword, 10)
-    // Create user
-    const user = await prisma.user.create({
+
+    const token = `${orgId}_${randomBytes(16).toString("hex")}`
+    const inviteUrl = `${getAppUrl()}/invite/${token}`
+    const current =
+      org.modulesJson && typeof org.modulesJson === "object"
+        ? (org.modulesJson as Record<string, unknown>)
+        : {}
+    const invites = Array.isArray(current.inviteLinks) ? [...(current.inviteLinks as any[])] : []
+    invites.push({
+      token,
+      createdById: session.user.id,
+      createdAt: new Date().toISOString(),
+      note: body.note || null,
+      invitedEmail: email,
+      invitedName: body.name || null,
+      uses: 0,
+      active: true,
+    })
+
+    await prisma.organization.update({
+      where: { id: orgId },
       data: {
-        id: crypto.randomUUID(),
-        name: name || email.split("@")[0],
-        email,
-        password: hashedPassword,
-        role: finalRole,
-        organizationId: finalOrganizationId,
-        invitedById: session.user.id,
+        modulesJson: { ...current, inviteLinks: invites },
         updatedAt: new Date(),
       },
     })
 
-    // Invited members still wait for club approval (same as join requests)
-    if (finalRole === UserRole.MEMBER && finalOrganizationId) {
-      try {
-        await setMemberStatus(user.id, "AWAITING_HR")
-        await prisma.organizationMembership.upsert({
-          where: {
-            userId_organizationId: { userId: user.id, organizationId: finalOrganizationId },
-          },
-          create: {
-            userId: user.id,
-            organizationId: finalOrganizationId,
-            role: "MEMBER",
-            status: "AWAITING_HR",
-            invitedById: session.user.id,
-            answersJson: { via: "email_invite" },
-          },
-          update: {
-            status: "AWAITING_HR",
-            invitedById: session.user.id,
-            updatedAt: new Date(),
-          },
-        })
-      } catch (e) {
-        console.warn("[invite] Could not set membership awaiting HR:", e)
-      }
-    }
+    let emailSent = true
     try {
-      await sendInviteEmail({ to: email, password: generatedPassword })
-    } catch (emailErr: any) {
-      console.error("Failed to send invite email:", emailErr)
-      return NextResponse.json({ error: "User created, but failed to send email: " + (emailErr?.message || emailErr) }, { status: 500 })
+      await sendClubInviteLinkEmail({
+        to: email,
+        organizationName: org.name,
+        inviteUrl,
+        invitedByName: session.user.name,
+      })
+    } catch (emailErr) {
+      emailSent = false
+      console.error("[invite link email]", emailErr)
     }
-    // Never return the temporary password in the API response
+
     return NextResponse.json({
       success: true,
-      user: { id: user.id, name: user.name, email: user.email, role: user.role },
+      emailSent,
+      inviteUrl,
+      organizationName: org.name,
+      ...(emailSent
+        ? {}
+        : {
+            warning:
+              "Invite link created, but the email could not be sent. Copy the link and share it yourself.",
+          }),
     })
   } catch (error) {
     console.error("Invitation error:", error)

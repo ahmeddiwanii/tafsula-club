@@ -1,0 +1,190 @@
+@startuml class_diagram_teams
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam linetype ortho
+
+title Tafsula — Class Diagram (Teams, tasks, club life)
+
+enum taskStatus {
+  PENDING
+  ACTIVE
+  FINALIZED
+}
+
+class Organization {
+  +id: String
+  +name: String
+}
+
+class User {
+  +id: String
+  +name: String
+  +role: user_role
+}
+
+class Team {
+  +id: String
+  +organizationId: String
+  +name: String
+  +purpose: String?
+  +description: String?
+  +status: String
+  +visibility: String
+  +createdById: String
+  +eventId: String?
+  +projectId: String?
+}
+
+class TeamMember {
+  +id: String
+  +teamId: String
+  +userId: String
+  +roleInTeam: String?
+  +status: String
+  +invitationMessage: String?
+}
+
+class TeamDirector {
+  +id: String
+  +teamId: String
+  +userId: String
+}
+
+class TeamTask {
+  +id: String
+  +teamId: String
+  +title: String
+  +description: String?
+  +status: String
+  +taskStatus: taskStatus
+  +priority: String
+  +createdById: String
+  +dueDate: DateTime?
+  +hrDocumentName: String?
+  +hrDocumentUrl: String?
+}
+
+class TeamTaskAssignment {
+  +id: String
+  +taskId: String
+  +teamMemberId: String
+  +userId: String
+  +status: String
+  +submittedAt: DateTime?
+  +approvedBy: String?
+  +approvalStatus: String
+  +acceptanceStatus: String
+  +memberDocumentName: String?
+  +memberDocumentUrl: String?
+  +approvalComment: String?
+  +creditsAwarded: Float
+}
+
+class TeamTaskComment {
+  +id: String
+  +taskId: String
+  +userId: String
+  +content: String
+}
+
+class Proposal {
+  +id: String
+  +organizationId: String
+  +type: String
+  +title: String
+  +status: String
+  +submittedById: String
+  +reviewerId: String?
+  +canvasJson: Json
+  +swotJson: Json?
+}
+
+class OrganizationPost {
+  +id: String
+  +organizationId: String
+  +title: String
+  +content: String
+  +authorId: String
+  +status: String
+  +approvalStatus: String
+  +approvedById: String?
+}
+
+class Notification {
+  +id: String
+  +userId: String
+  +type: String
+  +title: String
+  +message: String
+  +actionUrl: String?
+  +readAt: DateTime?
+}
+
+class Contact {
+  +id: String
+  +organizationId: String
+  +addedById: String
+  +name: String
+  +email: String?
+  +phone: String?
+}
+
+class FeatureAccess {
+  +id: String
+  +organizationId: String
+  +userId: String
+  +featureKey: String
+  +grantedById: String
+}
+
+class Project {
+  +id: String
+  +organizationId: String
+  +title: String
+  +status: String
+  +createdById: String
+}
+
+class AssignmentAPI <<route /api/teams/tasks/assignment/[id]>> {
+  +GET(): Assignment
+  +PUT(action: submit|approve|reject): Assignment
+  +DELETE(): void
+}
+
+class CreditsService <<library lib/credits.ts>> {
+  +updateMemberCredits(...): MemberCredit
+}
+
+Organization "1" *-- "0..*" Team
+Organization "1" *-- "0..*" Proposal
+Organization "1" *-- "0..*" OrganizationPost
+Organization "1" *-- "0..*" Project
+Organization "1" *-- "0..*" Contact
+Team "1" *-- "0..*" TeamMember
+Team "1" *-- "0..*" TeamDirector
+Team "1" *-- "0..*" TeamTask
+Team "0..1" --> "0..1" Event : optional link
+Team "0..1" --> "0..1" Project : optional link
+User "1" -- "0..*" TeamMember
+User "1" -- "0..*" TeamDirector
+TeamTask "1" *-- "0..*" TeamTaskAssignment
+TeamTask "1" *-- "0..*" TeamTaskComment
+User "1" -- "0..*" TeamTaskAssignment : assignee
+User "0..1" -- "0..*" TeamTaskAssignment : approver
+User "1" -- "0..*" Proposal : submits
+User "1" -- "0..*" OrganizationPost : authors
+User "1" o-- "0..*" Notification
+User "1" -- "0..*" FeatureAccess
+
+AssignmentAPI ..> TeamTaskAssignment : update / delete
+AssignmentAPI ..> CreditsService : on approve
+
+note right of TeamTaskAssignment
+  Member PUT action=submit
+  HR PUT action=approve|reject
+  On approve: resolvePointsFormula
+  + updateMemberCredits
+end note
+
+@enduml

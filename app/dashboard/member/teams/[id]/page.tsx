@@ -63,7 +63,7 @@ export default function TeamWarRoomPage() {
     return (
       <MemberLayout>
         <div className="flex items-center justify-center min-h-[60vh]">
-          <div className="w-16 h-16 border-4 border-violet-500/20 border-t-violet-500 rounded-full animate-spin" />
+          <div className="h-10 w-10 animate-spin rounded-full border-2 border-jasmine/15 border-t-pomegranate" />
         </div>
       </MemberLayout>
     )
@@ -99,43 +99,42 @@ export default function TeamWarRoomPage() {
         <motion.div 
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative rounded-[3rem] border border-white/[0.08] bg-[#0a0a0f]/80 overflow-hidden backdrop-blur-3xl p-8 md:p-12 shadow-2xl"
+          className="relative overflow-hidden rounded-2xl border border-jasmine/10 bg-jasmine/[0.03] p-6 shadow-2xl md:p-10"
         >
-          <div className="absolute top-0 right-0 w-96 h-96 bg-violet-600/10 blur-[100px] rounded-full pointer-events-none" />
-          <div className="absolute left-0 bottom-0 w-3 h-full bg-violet-600 rounded-l-[3rem]" />
+          <div className="pointer-events-none absolute top-0 right-0 h-64 w-64 rounded-full bg-pomegranate/10 blur-[80px]" />
 
           <div className="flex flex-col md:flex-row gap-8 justify-between relative z-10">
             <div className="max-w-2xl">
               <div className="flex gap-3 mb-4 flex-wrap">
-                <Badge className="bg-white/5 text-white/50 border-white/10 font-black text-[10px] tracking-widest px-3 py-1 uppercase">
-                  Status: <span className={team.status === "active" ? "text-emerald-400 ml-1" : "text-amber-400 ml-1"}>{team.status}</span>
+                <Badge className="border-jasmine/10 bg-jasmine/[0.04] px-3 py-1 text-xs font-medium text-jasmine/60">
+                  {team.status === "active" ? "Active" : team.status}
                 </Badge>
                 {team.event && (
-                  <Badge className="bg-violet-500/10 text-violet-400 border-violet-500/20 font-black text-[10px] tracking-widest px-3 py-1 uppercase">
-                    <Calendar className="w-3 h-3 mr-2 inline" />
-                    Mapped Event
+                  <Badge className="border-tile/25 bg-tile/15 px-3 py-1 text-xs font-medium text-[#9fd4cf]">
+                    <Calendar className="mr-1.5 inline h-3 w-3" />
+                    Linked event
                   </Badge>
                 )}
                 {team.project && (
-                  <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 font-black text-[10px] tracking-widest px-3 py-1 uppercase">
-                    <Target className="w-3 h-3 mr-2 inline" />
-                    Mapped Project
+                  <Badge className="border-saffron/25 bg-saffron/15 px-3 py-1 text-xs font-medium text-[#f0c56a]">
+                    <Target className="mr-1.5 inline h-3 w-3" />
+                    Linked project
                   </Badge>
                 )}
               </div>
 
-              <h1 className="text-4xl md:text-6xl font-black text-white tracking-tighter uppercase mb-4" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+              <h1 className="mb-3 text-3xl font-semibold tracking-tight text-jasmine sm:text-4xl" style={{ fontFamily: "Fraunces, serif" }}>
                 {team.name}
               </h1>
 
               {(team.event || team.project) && (
-                 <div className="inline-block px-4 py-2 border border-white/10 bg-white/5 rounded-xl mb-6">
-                    <span className="text-[10px] font-black text-white/40 uppercase tracking-widest block mb-1">Attached Initiative</span>
-                    <span className="text-sm font-bold text-white/80">{team.event?.title || team.project?.title}</span>
+                 <div className="mb-4 inline-block rounded-xl border border-jasmine/10 bg-jasmine/[0.03] px-4 py-2">
+                    <span className="block text-xs text-jasmine/40">Linked to</span>
+                    <span className="text-sm font-semibold text-jasmine/85">{team.event?.title || team.project?.title}</span>
                  </div>
               )}
 
-              <p className="text-white/50 text-sm md:text-base leading-relaxed max-w-xl">
+              <p className="max-w-xl text-sm leading-relaxed text-jasmine/55 md:text-base">
                 {team.description || team.purpose || "No description for this team yet."}
               </p>
             </div>
@@ -166,8 +165,8 @@ export default function TeamWarRoomPage() {
                className="col-span-1 border border-white/[0.06] bg-[#0a0a0f]/60 backdrop-blur-xl rounded-[2.5rem] p-8 relative overflow-hidden"
             >
                <div className="absolute top-0 right-0 w-48 h-48 bg-amber-500/5 blur-[50px] rounded-full pointer-events-none" />
-               <h2 className="text-xl font-bold text-white flex items-center gap-3 uppercase tracking-widest mb-8 border-b border-white/5 pb-4" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                  <div className="p-2 rounded-lg bg-amber-500/10 text-amber-500 border border-amber-500/20">
+               <h2 className="mb-6 flex items-center gap-3 border-b border-jasmine/10 pb-4 text-lg font-semibold text-jasmine">
+                  <div className="rounded-lg border border-saffron/25 bg-saffron/15 p-2 text-saffron">
                       <Key className="w-4 h-4" />
                   </div>
                   Team leads
@@ -177,7 +176,7 @@ export default function TeamWarRoomPage() {
                   {combinedLeaders.length === 0 ? (
                      <div className="p-6 border border-dashed border-white/10 rounded-2xl text-center">
                         <ShieldAlert className="w-8 h-8 mx-auto text-white/20 mb-3" />
-                        <p className="text-[10px] font-black uppercase tracking-widest text-white/40">No Assigned Leadership</p>
+                        <p className="text-sm text-jasmine/40">No team leads yet</p>
                      </div>
                   ) : (
                      combinedLeaders.map((lead: any, i) => (
@@ -200,16 +199,16 @@ export default function TeamWarRoomPage() {
                transition={{ delay: 0.2 }}
                className="col-span-1 xl:col-span-2 border border-white/[0.06] bg-[#0a0a0f]/60 backdrop-blur-xl rounded-[2.5rem] p-8 relative overflow-hidden"
             >
-               <h2 className="text-xl font-bold text-white flex items-center gap-3 uppercase tracking-widest mb-8 border-b border-white/5 pb-4" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                  <div className="p-2 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20">
+               <h2 className="mb-6 flex items-center gap-3 border-b border-jasmine/10 pb-4 text-lg font-semibold text-jasmine">
+                  <div className="rounded-lg border border-tile/25 bg-tile/15 p-2 text-tile">
                       <Users className="w-5 h-5" />
                   </div>
-                  The Crew ({acceptedMembers.length})
+                  Members ({acceptedMembers.length})
                </h2>
 
                {acceptedMembers.length === 0 ? (
                   <div className="p-12 text-center border border-dashed border-white/10 rounded-[2rem]">
-                     <p className="text-[10px] font-black uppercase tracking-widest text-white/40">No members yet</p>
+                     <p className="text-sm text-jasmine/40">No members yet</p>
                   </div>
                ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -223,7 +222,7 @@ export default function TeamWarRoomPage() {
                               </div>
                            </div>
                            {(m.roleInTeam && m.roleInTeam !== 'undefined') && (
-                              <Badge className="bg-blue-500/10 text-blue-400 border-none px-2 rounded-xl text-[8px] uppercase tracking-widest shrink-0">
+                              <Badge className="shrink-0 rounded-full border-none bg-tile/20 px-2 py-0.5 text-[10px] font-medium text-[#9fd4cf]">
                                  {m.roleInTeam.replace("_", " ")}
                               </Badge>
                            )}
@@ -244,7 +243,7 @@ export default function TeamWarRoomPage() {
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-48 bg-emerald-500/5 blur-[80px] rounded-full pointer-events-none" />
             
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-white/5 pb-4 mb-8 gap-4">
-               <h2 className="text-xl font-bold text-white flex items-center gap-3 uppercase tracking-widest" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+               <h2 className="flex items-center gap-3 text-lg font-semibold text-jasmine">
                   <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                       <ClipboardList className="w-5 h-5" />
                   </div>

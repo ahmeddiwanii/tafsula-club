@@ -174,7 +174,7 @@ export default function MemberTaskTerminalPage() {
     switch (p) {
         case "URGENT": return "bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.4)] text-white border-red-500"
         case "HIGH": return "bg-orange-500 text-white border-orange-500"
-        case "MEDIUM": return "bg-blue-500 text-white border-blue-500"
+        case "MEDIUM": return "bg-tile text-jasmine border-tile"
         default: return "bg-white/10 text-white border-white/5"
     }
   }
@@ -182,8 +182,8 @@ export default function MemberTaskTerminalPage() {
   if (loading || !task) {
     return (
       <MemberLayout>
-        <div className="flex items-center justify-center h-[50vh]">
-          <div className="w-12 h-12 border-2 border-blue-500/20 border-t-blue-500 rounded-full animate-spin" />
+        <div className="flex h-[50vh] items-center justify-center">
+          <div className="h-10 w-10 animate-spin rounded-full border-2 border-jasmine/15 border-t-pomegranate" />
         </div>
       </MemberLayout>
     )
@@ -191,34 +191,44 @@ export default function MemberTaskTerminalPage() {
 
   return (
     <MemberLayout>
-      <div className="relative z-10 max-w-7xl mx-auto space-y-8 pb-12">
-        {/* Header */}
+      <div className="relative z-10 mx-auto max-w-6xl space-y-8 pb-12">
         <div>
-          <Button asChild variant="ghost" className="mb-6 -ml-4 text-white/40 hover:text-white transition-colors">
+          <Button asChild variant="ghost" className="-ml-4 mb-4 text-jasmine/45 hover:text-jasmine">
             <Link href="/dashboard/member/tasks">
-              <ArrowLeft className="w-4 h-4 mr-2" /> Back to tasks
+              <ArrowLeft className="mr-2 h-4 w-4" /> Back to tasks
             </Link>
           </Button>
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex justify-between items-start">
-            <div>
-               <h1 className="text-4xl md:text-5xl font-black text-white tracking-tighter uppercase" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                 Task: <span className="text-blue-500">{task.title}</span>
-               </h1>
-               <div className="flex flex-wrap items-center gap-3 mt-4">
-                  <Badge className={`text-[9px] font-black tracking-widest uppercase border-none px-3 py-1 ${priorityStyle(task.priority)}`}>
-                    {task.priority === "URGENT" ? "CRITICAL PRIORITY" : `${task.priority} PRIORITY`}
-                  </Badge>
-                  <Badge className="bg-white/[0.03] text-white/40 border-white/10 uppercase text-[9px] font-black tracking-widest px-3 py-1">
-                    {task.team.name} team
-                  </Badge>
-                  {assignment && <Badge className={`text-[9px] font-black uppercase tracking-widest border-none px-3 py-1 ${
-                    assignment.status === 'SUBMITTED' ? 'bg-amber-500/20 text-amber-500' :
-                    assignment.status === 'APPROVED' || assignment.status === 'COMPLETED' ? 'bg-emerald-500/20 text-emerald-400' :
-                    'bg-blue-600 border border-blue-500 shadow-lg shadow-blue-500/20 text-white'
-                  }`}>
-                    STATUS: {assignment.status}
-                  </Badge>}
-               </div>
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+            <h1
+              className="text-3xl font-semibold tracking-tight text-jasmine sm:text-4xl"
+              style={{ fontFamily: "Fraunces, serif" }}
+            >
+              {task.title}
+            </h1>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Badge className={`border-none px-2.5 py-1 text-xs font-medium ${priorityStyle(task.priority)}`}>
+                {task.priority === "URGENT" ? "Urgent" : task.priority.toLowerCase()}
+              </Badge>
+              <Badge className="border-jasmine/10 bg-jasmine/[0.04] px-2.5 py-1 text-xs font-medium text-jasmine/55">
+                {task.team.name}
+              </Badge>
+              {assignment ? (
+                <Badge
+                  className={`border-none px-2.5 py-1 text-xs font-medium ${
+                    assignment.status === "SUBMITTED"
+                      ? "bg-saffron/20 text-[#f0c56a]"
+                      : assignment.status === "APPROVED" || assignment.status === "COMPLETED"
+                        ? "bg-tile/25 text-[#9fd4cf]"
+                        : "bg-pomegranate/20 text-[#f0a0a8]"
+                  }`}
+                >
+                  {assignment.status === "SUBMITTED"
+                    ? "Sent"
+                    : assignment.status === "APPROVED" || assignment.status === "COMPLETED"
+                      ? "Done"
+                      : assignment.status}
+                </Badge>
+              ) : null}
             </div>
           </motion.div>
         </div>
@@ -227,28 +237,26 @@ export default function MemberTaskTerminalPage() {
            {/* Main Data Feed */}
            <div className="lg:col-span-8 space-y-8">
               
-              <div className="bg-white/[0.02] border border-white/[0.08] backdrop-blur-xl rounded-[2.5rem] p-8 lg:p-10 space-y-10">
-                 <div className="flex items-center gap-3 mb-6">
-                    <Target className="w-5 h-5 text-blue-400" />
-                    <h3 className="text-xl font-black text-white uppercase tracking-tighter" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>What to do</h3>
-                 </div>
-                 <div className="p-8 rounded-2xl bg-white/[0.01] border border-white/5 group relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 rounded-full blur-[40px]" />
-                    <p className="text-sm font-medium leading-relaxed text-white/70 whitespace-pre-wrap relative z-10">
-                       {task.description || "No description provided."}
-                    </p>
+              <div className="space-y-8 rounded-2xl border border-jasmine/10 bg-jasmine/[0.03] p-6 sm:p-8">
+                 <div>
+                    <h3 className="mb-4 text-lg font-semibold text-jasmine">What to do</h3>
+                    <div className="rounded-2xl border border-jasmine/10 bg-jasmine/[0.02] p-5">
+                      <p className="relative z-10 whitespace-pre-wrap text-sm leading-relaxed text-jasmine/70">
+                        {task.description || "No description yet."}
+                      </p>
+                    </div>
                  </div>
 
                  {/* Submission Station */}
                  {assignment && assignment.status !== "APPROVED" && assignment.status !== "COMPLETED" && (
                     <div className="pt-10 border-t border-white/5 space-y-6">
-                       <h3 className="text-sm font-black text-white uppercase tracking-widest flex items-center gap-2">
-                          <UploadCloud className="w-5 h-5 text-emerald-400" />
+                       <h3 className="flex items-center gap-2 text-base font-semibold text-jasmine">
+                          <UploadCloud className="h-5 w-5 text-tile" />
                           Submit your work
                        </h3>
                        
                        <div className="group">
-                          <p className="text-[10px] font-black text-emerald-500/60 uppercase tracking-[0.2em] mb-3 ml-1">Upload your file</p>
+                          <p className="mb-3 text-sm text-jasmine/45">Upload your file</p>
                           <div className="relative overflow-hidden bg-emerald-500/5 border border-emerald-500/20 rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between hover:bg-emerald-500/10 transition-all">
                             <input
                               type="file"
@@ -294,44 +302,44 @@ export default function MemberTaskTerminalPage() {
               </div>
 
               {/* Tactical Communications (Chat) */}
-              <div className="bg-white/[0.02] border border-white/[0.08] backdrop-blur-xl rounded-[2.5rem] p-6 lg:p-8 flex flex-col h-[500px]">
-                 <div className="flex items-center gap-3 mb-6">
-                    <MessageSquare className="w-5 h-5 text-purple-400" />
-                    <h3 className="text-lg font-black text-white uppercase tracking-tighter" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Messages</h3>
+              <motion.div className="flex h-[500px] flex-col rounded-2xl border border-jasmine/10 bg-jasmine/[0.03] p-6 lg:p-8">
+                 <div className="mb-6 flex items-center gap-3">
+                    <MessageSquare className="h-5 w-5 text-tile" />
+                    <h3 className="text-lg font-semibold text-jasmine">Messages</h3>
                  </div>
-                 <div className="flex-1 overflow-y-auto pr-4 space-y-6 custom-scrollbar">
+                 <div className="custom-scrollbar flex-1 space-y-4 overflow-y-auto pr-2">
                     {comments.length === 0 ? (
-                       <p className="text-white/20 text-xs font-black uppercase text-center mt-20 tracking-widest">No messages yet.</p>
+                       <p className="mt-16 text-center text-sm text-jasmine/35">No messages yet.</p>
                     ) : (
                        comments.map(c => (
                           <div key={c.id} className={`flex ${c.user.name === session?.user?.name ? 'justify-end' : 'justify-start'}`}>
-                             <div className={`max-w-[80%] p-4 rounded-2xl border ${
-                               c.user.name === session?.user?.name ? 'bg-blue-600/10 border-blue-500/20 text-blue-50 rounded-tr-none' : 'bg-white/5 border-white/10 text-white rounded-tl-none'
+                             <div className={`max-w-[80%] rounded-2xl border p-4 ${
+                               c.user.name === session?.user?.name ? 'rounded-tr-none border-tile/25 bg-tile/15 text-jasmine' : 'rounded-tl-none border-jasmine/10 bg-jasmine/[0.04] text-jasmine/90'
                              }`}>
-                                <div className="flex items-center gap-2 mb-2">
-                                   <span className="text-[10px] font-black uppercase tracking-widest opacity-50">{c.user.name}</span>
-                                   <span className="text-[8px] font-bold opacity-30">{new Date(c.createdAt).toLocaleTimeString()}</span>
+                                <div className="mb-2 flex items-center gap-2">
+                                   <span className="text-xs font-medium text-jasmine/50">{c.user.name}</span>
+                                   <span className="text-[10px] text-jasmine/30">{new Date(c.createdAt).toLocaleTimeString()}</span>
                                 </div>
-                                <p className="text-sm font-medium leading-relaxed">{c.content}</p>
+                                <p className="text-sm leading-relaxed">{c.content}</p>
                              </div>
                           </div>
                        ))
                     )}
                     <div ref={messagesEndRef} />
                  </div>
-                 <div className="mt-6 pt-6 border-t border-white/5 flex flex-col sm:flex-row gap-3">
+                 <div className="mt-6 flex flex-col gap-3 border-t border-jasmine/10 pt-6 sm:flex-row">
                     <Input 
                        value={newComment}
                        onChange={e => setNewComment(e.target.value)}
                        onKeyDown={e => e.key === 'Enter' && handlePostComment()}
                        placeholder="Message the club lead..."
-                       className="flex-1 bg-white/[0.03] border-white/10 focus:border-purple-500 h-14 rounded-xl px-6 text-sm transition-all"
+                       className="h-12 flex-1 rounded-xl border-jasmine/10 bg-jasmine/[0.03] px-4 text-sm text-jasmine transition-all focus:border-tile/40"
                     />
-                    <Button onClick={handlePostComment} className="h-14 w-full sm:w-14 bg-purple-600 hover:bg-purple-500 rounded-xl flex items-center justify-center shrink-0 disabled:opacity-50">
-                       <Send className="w-5 h-5 text-white" />
+                    <Button onClick={handlePostComment} className="flex h-12 w-full shrink-0 items-center justify-center rounded-xl bg-pomegranate hover:bg-pomegranate/90 sm:w-12 disabled:opacity-50">
+                       <Send className="h-5 w-5 text-jasmine" />
                     </Button>
                  </div>
-              </div>
+              </motion.div>
            </div>
 
            {/* Metrics Sidebar */}
@@ -341,14 +349,14 @@ export default function MemberTaskTerminalPage() {
                  {/* HR Document */}
                  {task.hrDocumentUrl && (
                     <div className="space-y-4">
-                       <h4 className="text-[10px] font-black text-white/20 uppercase tracking-[0.3em] flex items-center gap-2"><Shield className="w-3 h-3 text-blue-400"/> Resources from bureau</h4>
-                       <a href={task.hrDocumentUrl} download={task.hrDocumentName} className="group p-4 rounded-2xl bg-blue-600/10 border border-blue-500/20 flex flex-col gap-3 hover:bg-blue-600/20 transition-all cursor-pointer">
-                          <div className="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                       <h4 className="flex items-center gap-2 text-sm font-semibold text-jasmine/50"><Shield className="h-4 w-4 text-saffron"/> Files from bureau</h4>
+                       <a href={task.hrDocumentUrl} download={task.hrDocumentName} className="group flex cursor-pointer flex-col gap-3 rounded-2xl border border-saffron/20 bg-saffron/10 p-4 transition-all hover:bg-saffron/15">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-saffron/20 text-saffron transition-transform group-hover:scale-110">
                              <Briefcase className="w-5 h-5" />
                           </div>
                           <div>
-                            <p className="text-xs font-black text-white truncate uppercase tracking-widest">{task.hrDocumentName}</p>
-                            <p className="text-[9px] text-blue-400/60 font-bold uppercase tracking-wider mt-1">Download Material</p>
+                            <p className="truncate text-xs font-semibold text-jasmine">{task.hrDocumentName}</p>
+                            <p className="mt-1 text-xs text-jasmine/45">Download</p>
                           </div>
                        </a>
                     </div>

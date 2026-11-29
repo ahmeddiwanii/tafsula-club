@@ -293,14 +293,14 @@ export default function CreateEventPage() {
                 className="bg-slate-900 border border-white/[0.08] rounded-[2.5rem] p-10 max-w-md w-full space-y-8 shadow-2xl"
               >
                 <div className="text-center">
-                  <div className="w-20 h-20 bg-blue-600/20 border border-blue-500/20 rounded-3xl flex items-center justify-center mx-auto mb-6 text-blue-500">
+                  <div className="w-20 h-20 bg-tile/20 border border-tile/20 rounded-3xl flex items-center justify-center mx-auto mb-6 text-[#7ec4be]">
                     <Sparkles className="w-10 h-10" />
                   </div>
-                  <h2 className="text-3xl font-black text-white mb-3 tracking-tighter" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Event saved</h2>
+                  <h2 className="text-3xl font-black text-white mb-3 tracking-tighter" style={{ fontFamily: "Fraunces, serif" }}>Event saved</h2>
                   <p className="text-white/40 text-sm font-medium">Your operational directive has been synchronized. Initialize squad allocation now?</p>
                 </div>
                 <div className="space-y-3">
-                  <Button onClick={handleGoToSetup} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-black uppercase tracking-widest text-[10px] h-14 rounded-2xl shadow-xl shadow-blue-600/20 border border-blue-500/50">
+                  <Button onClick={handleGoToSetup} className="hr-on-dark w-full bg-pomegranate hover:bg-pomegranate/90 text-white font-black uppercase tracking-widest text-[10px] h-14 rounded-2xl shadow-xl shadow-pomegranate/20 border border-tile/50">
                     <Users className="w-4 h-4 mr-2" /> Set up teams
                   </Button>
                   <Button onClick={handleSkipSetup} variant="ghost" className="w-full h-14 rounded-2xl font-black uppercase tracking-widest text-[10px] text-white/40 hover:text-white hover:bg-white/5 transition-all">
@@ -318,7 +318,7 @@ export default function CreateEventPage() {
               <ArrowLeft className="w-4 h-4 mr-2" /> Back to events
             </Button>
             <div className="flex gap-4">
-               <Button onClick={handleSubmit} disabled={loading} className="h-12 px-10 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-xl shadow-blue-600/20 transition-all border border-blue-500/50">
+               <Button onClick={handleSubmit} disabled={loading} className="hr-on-dark h-12 px-10 bg-pomegranate hover:bg-pomegranate/90 text-white rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-xl shadow-pomegranate/20 transition-all border border-tile/50">
                   {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
                   {loading ? "Saving…" : isEditMode ? "Save changes" : "Create event"}
                </Button>
@@ -326,10 +326,10 @@ export default function CreateEventPage() {
         </div>
 
         {/* Hero Header */}
-        <div className="bg-white/[0.02] border border-white/[0.08] rounded-[3rem] p-8 md:p-12 mb-12 relative overflow-hidden backdrop-blur-xl group hover:border-blue-500/20 transition-all">
-           <div className="absolute top-0 right-0 w-[40%] h-full bg-gradient-to-l from-blue-600/5 to-transparent pointer-events-none" />
+        <div className="bg-white/[0.02] border border-white/[0.08] rounded-[3rem] p-8 md:p-12 mb-12 relative overflow-hidden backdrop-blur-xl group hover:border-tile/20 transition-all">
+           <div className="absolute top-0 right-0 w-[40%] h-full bg-gradient-to-l from-tile/5 to-transparent pointer-events-none" />
            <div className="flex flex-col md:flex-row items-start gap-10 relative z-10">
-              <div className="w-24 h-24 rounded-[2rem] bg-blue-600/10 border border-blue-500/20 flex items-center justify-center text-blue-500 shadow-2xl shadow-blue-500/10 group-hover:scale-105 transition-transform duration-500">
+              <div className="w-24 h-24 rounded-[2rem] bg-tile/10 border border-tile/20 flex items-center justify-center text-[#7ec4be] shadow-2xl shadow-tile/10 group-hover:scale-105 transition-transform duration-500">
                  {isEditMode ? <Command className="w-12 h-12" /> : <Layout className="w-12 h-12" />}
               </div>
               <div className="flex-1">
@@ -339,7 +339,7 @@ export default function CreateEventPage() {
                     </Badge>
                     <span className="text-[10px] text-white/10 font-bold uppercase tracking-[0.4em]">Event Configuration Console</span>
                  </div>
-                 <h1 className="text-4xl md:text-6xl font-black text-white tracking-tighter mb-4" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                 <h1 className="text-4xl md:text-6xl font-black text-white tracking-tighter mb-4" style={{ fontFamily: "Fraunces, serif" }}>
                     {isEditMode ? 'CRITICAL REVISION' : 'OPERATIONAL SETUP'}
                  </h1>
                  <p className="text-white/40 font-medium italic max-w-2xl leading-relaxed">
@@ -356,21 +356,21 @@ export default function CreateEventPage() {
               <div className="space-y-10">
                 {/* Sector 1 */}
                 <div className="space-y-8">
-                  <h3 className="text-sm font-black text-white/40 uppercase tracking-[0.3em]" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>1. Basics</h3>
+                  <h3 className="text-sm font-semibold text-white/50 tracking-wide" style={{ fontFamily: "Fraunces, serif" }}>1. Basics</h3>
                   <div className="space-y-6">
                     <div className="group">
-                      <p className="text-[10px] font-black text-white/20 uppercase tracking-[0.2em] mb-4 ml-1">Event name <span className="text-blue-500">*</span></p>
-                      <Input value={formData.title} onChange={e => handleChange("title", e.target.value)} placeholder="e.g., TECH INNOVATION SUMMIT 2026" className="h-16 bg-white/[0.03] border-white/[0.08] focus:border-blue-500/50 text-xl font-black rounded-2xl transition-all" />
+                      <p className="text-[10px] font-black text-white/20 uppercase tracking-[0.2em] mb-4 ml-1">Event name <span className="text-[#7ec4be]">*</span></p>
+                      <Input value={formData.title} onChange={e => handleChange("title", e.target.value)} placeholder="e.g., TECH INNOVATION SUMMIT 2026" className="h-16 bg-white/[0.03] border-white/[0.08] focus:border-tile/50 text-xl font-black rounded-2xl transition-all" />
                     </div>
                     <div className="group">
                       <p className="text-[10px] font-black text-white/20 uppercase tracking-[0.2em] mb-4 ml-1">Details</p>
-                      <Textarea value={formData.description} onChange={e => handleChange("description", e.target.value)} placeholder="Describe the mission objectives..." className="min-h-[160px] bg-white/[0.03] border-white/[0.08] focus:border-blue-500/50 text-base font-medium rounded-2xl resize-none p-6" />
+                      <Textarea value={formData.description} onChange={e => handleChange("description", e.target.value)} placeholder="Describe the mission objectives..." className="min-h-[160px] bg-white/[0.03] border-white/[0.08] focus:border-tile/50 text-base font-medium rounded-2xl resize-none p-6" />
                     </div>
                     <div className="space-y-4">
                       <p className="text-[10px] font-black text-white/20 uppercase tracking-[0.2em] mb-4 ml-1">Poster image</p>
                       <div className="relative group/poster">
-                        <Input type="file" accept="image/*" onChange={(e) => handleChange("posterFile", e.target.files?.[0] || null)} className="h-16 bg-white/[0.03] border-dashed border-2 border-white/10 hover:border-blue-500/50 rounded-2xl cursor-pointer file:hidden text-center flex items-center justify-center text-white/40 font-black uppercase tracking-widest text-[10px]" />
-                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none text-[10px] font-black text-white/20 uppercase tracking-widest group-hover/poster:text-blue-400">
+                        <Input type="file" accept="image/*" onChange={(e) => handleChange("posterFile", e.target.files?.[0] || null)} className="h-16 bg-white/[0.03] border-dashed border-2 border-white/10 hover:border-tile/50 rounded-2xl cursor-pointer file:hidden text-center flex items-center justify-center text-white/40 font-black uppercase tracking-widest text-[10px]" />
+                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none text-[10px] font-black text-white/20 uppercase tracking-widest group-hover/poster:text-[#9fd4cf]">
                            {formData.posterFile ? "Image added: " + formData.posterFile.name : "Upload a poster"}
                         </div>
                       </div>
@@ -392,17 +392,17 @@ export default function CreateEventPage() {
 
                 {/* Sector 2 */}
                 <div className="pt-10 border-t border-white/5 space-y-8">
-                  <h3 className="text-sm font-black text-white/40 uppercase tracking-[0.3em]" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>2. Format and size</h3>
+                  <h3 className="text-sm font-semibold text-white/50 tracking-wide" style={{ fontFamily: "Fraunces, serif" }}>2. Format and size</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div className="space-y-4">
                       <p className="text-[10px] font-black text-white/20 uppercase tracking-[0.2em] ml-1 flex items-center gap-2"><Zap className="w-3 h-3" /> Event Modality</p>
-                      <select value={formData.type} onChange={(e) => handleChange("type", e.target.value)} className="w-full h-16 bg-white/[0.03] border border-white/[0.08] rounded-2xl px-6 text-xs font-black uppercase tracking-widest text-white outline-none focus:border-blue-500/50 appearance-none bg-no-repeat bg-[length:16px] bg-[center_right_16px] bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%233b82f6%22%20stroke-width%3D%222%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')]">
+                      <select value={formData.type} onChange={(e) => handleChange("type", e.target.value)} className="w-full h-16 bg-white/[0.03] border border-white/[0.08] rounded-2xl px-6 text-xs font-black uppercase tracking-widest text-white outline-none focus:border-tile/50 appearance-none bg-no-repeat bg-[length:16px] bg-[center_right_16px] bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%231F5C57%22%20stroke-width%3D%222%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')]">
                         {Object.entries(TYPE_LABELS).map(([val, label]) => <option key={val} value={val} className="bg-slate-900">{label}</option>)}
                       </select>
                     </div>
                     <div className="space-y-4">
                       <p className="text-[10px] font-black text-white/20 uppercase tracking-[0.2em] ml-1 flex items-center gap-2"><Target className="w-3 h-3" /> Event format</p>
-                      <select value={formData.format} onChange={(e) => handleChange("format", e.target.value)} className="w-full h-16 bg-white/[0.03] border border-white/[0.08] rounded-2xl px-6 text-xs font-black uppercase tracking-widest text-white outline-none focus:border-blue-500/50 appearance-none bg-no-repeat bg-[length:16px] bg-[center_right_16px] bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%233b82f6%22%20stroke-width%3D%222%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')]">
+                      <select value={formData.format} onChange={(e) => handleChange("format", e.target.value)} className="w-full h-16 bg-white/[0.03] border border-white/[0.08] rounded-2xl px-6 text-xs font-black uppercase tracking-widest text-white outline-none focus:border-tile/50 appearance-none bg-no-repeat bg-[length:16px] bg-[center_right_16px] bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%231F5C57%22%20stroke-width%3D%222%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')]">
                         <option value="IN_PERSON" className="bg-slate-900">🏢 IN PERSON</option>
                         <option value="ONLINE" className="bg-slate-900">💻 ONLINE</option>
                         <option value="HYBRID" className="bg-slate-900">🔀 HYBRID</option>
@@ -412,7 +412,7 @@ export default function CreateEventPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div className="space-y-4">
                       <p className="text-[10px] font-black text-white/20 uppercase tracking-[0.2em] ml-1 flex items-center gap-2"><Globe className="w-3 h-3" /> Sector Visibility</p>
-                      <select value={formData.visibility} onChange={(e) => handleChange("visibility", e.target.value)} className="w-full h-16 bg-white/[0.03] border border-white/[0.08] rounded-2xl px-6 text-xs font-black uppercase tracking-widest text-white outline-none focus:border-blue-500/50 appearance-none bg-no-repeat bg-[length:16px] bg-[center_right_16px] bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%233b82f6%22%20stroke-width%3D%222%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')]">
+                      <select value={formData.visibility} onChange={(e) => handleChange("visibility", e.target.value)} className="w-full h-16 bg-white/[0.03] border border-white/[0.08] rounded-2xl px-6 text-xs font-black uppercase tracking-widest text-white outline-none focus:border-tile/50 appearance-none bg-no-repeat bg-[length:16px] bg-[center_right_16px] bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%231F5C57%22%20stroke-width%3D%222%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')]">
                         <option value="PUBLIC" className="bg-slate-900">🌍 PUBLIC</option>
                         <option value="ORG_ONLY" className="bg-slate-900">🏢 ORGANIZATION ONLY</option>
                         <option value="MEMBERS_ONLY" className="bg-slate-900">👥 MEMBERS ONLY</option>
@@ -421,14 +421,14 @@ export default function CreateEventPage() {
                     </div>
                     <div className="space-y-4">
                       <p className="text-[10px] font-black text-white/20 uppercase tracking-[0.2em] ml-1">Max people</p>
-                      <Input type="number" value={formData.maxParticipants} onChange={e => handleChange("maxParticipants", e.target.value)} placeholder="UNLIMITED" className="h-16 bg-white/[0.03] border-white/[0.08] focus:border-blue-500/50 text-base font-black rounded-2xl" />
+                      <Input type="number" value={formData.maxParticipants} onChange={e => handleChange("maxParticipants", e.target.value)} placeholder="UNLIMITED" className="h-16 bg-white/[0.03] border-white/[0.08] focus:border-tile/50 text-base font-black rounded-2xl" />
                     </div>
                   </div>
                 </div>
 
                 {/* Sector 3 */}
                 <div className="pt-10 border-t border-white/5 space-y-8">
-                  <h3 className="text-sm font-black text-white/40 uppercase tracking-[0.3em]" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>3. Price</h3>
+                  <h3 className="text-sm font-semibold text-white/50 tracking-wide" style={{ fontFamily: "Fraunces, serif" }}>3. Price</h3>
                   <div className="flex items-center gap-4 bg-white/[0.03] p-6 rounded-[2rem] border border-white/10">
                     <Checkbox id="isFree" checked={isFree} onCheckedChange={(val) => setIsFree(val as boolean)} className="w-6 h-6 border-2 border-white/20" />
                     <Label htmlFor="isFree" className="text-sm font-black text-white/60 cursor-pointer uppercase tracking-widest">Non-Monetary / Volunteering Operation 🤝</Label>
@@ -453,7 +453,7 @@ export default function CreateEventPage() {
 
                 {/* Sector 4 */}
                 <div className="pt-10 border-t border-white/5 space-y-10">
-                  <h3 className="text-sm font-black text-white/40 uppercase tracking-[0.3em]" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Sector 04: Due date</h3>
+                  <h3 className="text-sm font-semibold text-white/50 tracking-wide" style={{ fontFamily: "Fraunces, serif" }}>4. Due date</h3>
                   <div className="flex items-center gap-4 bg-white/[0.03] p-6 rounded-[2rem] border border-white/10">
                     <Checkbox id="isComingSoon" checked={isComingSoon} onCheckedChange={(val) => setIsComingSoon(val as boolean)} className="w-6 h-6 border-2 border-white/20" />
                     <Label htmlFor="isComingSoon" className="text-sm font-black text-white/60 cursor-pointer uppercase tracking-widest">Horizon Pending (Coming Soon) ⏳</Label>
@@ -475,14 +475,14 @@ export default function CreateEventPage() {
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                         <div className="group">
                           <p className="text-[10px] font-black text-white/20 uppercase tracking-[0.2em] mb-4 ml-1">Governorate</p>
-                          <select value={governorate} onChange={e => { setGovernorate(e.target.value); setDelegation("") }} className="w-full h-16 bg-white/[0.03] border-white/[0.08] rounded-2xl px-6 text-xs font-black uppercase text-white outline-none appearance-none bg-no-repeat bg-[center_right_20px] bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%233b82f6%22%20stroke-width%3D%222%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')]">
+                          <select value={governorate} onChange={e => { setGovernorate(e.target.value); setDelegation("") }} className="w-full h-16 bg-white/[0.03] border-white/[0.08] rounded-2xl px-6 text-xs font-black uppercase text-white outline-none appearance-none bg-no-repeat bg-[center_right_20px] bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%231F5C57%22%20stroke-width%3D%222%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')]">
                             <option value="" className="bg-slate-900">Select...</option>
                             {Object.keys(TUNISIA_REGIONS).map(gov => <option key={gov} value={gov} className="bg-slate-900">{gov}</option>)}
                           </select>
                         </div>
                         <div className="group">
                           <p className="text-[10px] font-black text-white/20 uppercase tracking-[0.2em] mb-4 ml-1">Delegation</p>
-                          <select value={delegation} onChange={e => setDelegation(e.target.value)} disabled={!governorate} className="w-full h-16 bg-white/[0.03] border-white/[0.08] rounded-2xl px-6 text-xs font-black uppercase text-white outline-none appearance-none disabled:opacity-20 bg-no-repeat bg-[center_right_20px] bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%233b82f6%22%20stroke-width%3D%222%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')]">
+                          <select value={delegation} onChange={e => setDelegation(e.target.value)} disabled={!governorate} className="w-full h-16 bg-white/[0.03] border-white/[0.08] rounded-2xl px-6 text-xs font-black uppercase text-white outline-none appearance-none disabled:opacity-20 bg-no-repeat bg-[center_right_20px] bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%231F5C57%22%20stroke-width%3D%222%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')]">
                             <option value="" className="bg-slate-900">Select...</option>
                             {governorate && TUNISIA_REGIONS[governorate]?.map(del => <option key={del} value={del} className="bg-slate-900">{del}</option>)}
                           </select>
@@ -504,14 +504,14 @@ export default function CreateEventPage() {
 
                 {/* Sector 5 */}
                 <div className="pt-10 border-t border-white/5 space-y-6">
-                  <h3 className="text-sm font-black text-white/40 uppercase tracking-[0.3em]" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Sector 05: Requirement Tags</h3>
+                  <h3 className="text-sm font-semibold text-white/50 tracking-wide" style={{ fontFamily: "Fraunces, serif" }}>5. Requirement tags</h3>
                   <div className="flex gap-4">
                     <Input value={tagInput} onChange={e => setTagInput(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && tagInput.trim()) { e.preventDefault(); if (!formData.tags.includes(tagInput.trim())) handleChange("tags", [...formData.tags, tagInput.trim()]); setTagInput(""); } }} placeholder="e.g. LOGISTICS, DRIVERS" className="h-16 bg-white/[0.03] border-white/[0.08] text-[10px] font-black uppercase tracking-widest rounded-2xl flex-1" />
                     <Button type="button" onClick={() => { if (tagInput.trim() && !formData.tags.includes(tagInput.trim())) { handleChange("tags", [...formData.tags, tagInput.trim()]); setTagInput(""); } }} className="h-16 px-10 bg-white/5 border border-white/10 rounded-2xl font-black text-[10px] uppercase">ADD</Button>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {formData.tags.map(tag => (
-                      <Badge key={tag} className="bg-blue-500/10 text-blue-400 border-none px-4 py-2 rounded-xl text-[9px] font-black uppercase flex items-center gap-2">
+                      <Badge key={tag} className="bg-tile/10 text-[#9fd4cf] border-none px-4 py-2 rounded-xl text-[9px] font-black uppercase flex items-center gap-2">
                         {tag} <X className="w-3 h-3 cursor-pointer opacity-40 hover:opacity-100" onClick={() => handleChange("tags", formData.tags.filter(t => t !== tag))} />
                       </Badge>
                     ))}
@@ -527,8 +527,8 @@ export default function CreateEventPage() {
                <div className="space-y-6">
                   <h4 className="text-[10px] font-black text-white/40 uppercase tracking-[0.3em]">Next steps</h4>
                   <div className="space-y-4">
-                     <div className="flex items-center gap-4 p-5 rounded-3xl bg-blue-600/5 border border-blue-500/10 scale-105 transition-all">
-                        <div className="w-8 h-8 rounded-xl bg-blue-500/20 flex items-center justify-center text-blue-500 font-bold text-xs shadow-xl shadow-blue-500/20">01</div>
+                     <div className="flex items-center gap-4 p-5 rounded-3xl bg-tile/5 border border-tile/10 scale-105 transition-all">
+                        <div className="w-8 h-8 rounded-xl bg-tile/20 flex items-center justify-center text-[#7ec4be] font-bold text-xs shadow-xl shadow-tile/20">01</div>
                         <p className="text-xs font-black text-white uppercase tracking-widest">Configuration</p>
                      </div>
                      <div 
@@ -539,9 +539,9 @@ export default function CreateEventPage() {
                            toast.error("Please create the operation first.");
                          }
                        }}
-                       className={`flex items-center gap-4 p-5 rounded-3xl border transition-all ${(createdEventId || editEventId) ? "bg-white/[0.02] border-white/10 hover:border-blue-500/30 cursor-pointer group" : "bg-white/[0.01] border-white/5 opacity-40 cursor-not-allowed"}`}
+                       className={`flex items-center gap-4 p-5 rounded-3xl border transition-all ${(createdEventId || editEventId) ? "bg-white/[0.02] border-white/10 hover:border-tile/30 cursor-pointer group" : "bg-white/[0.01] border-white/5 opacity-40 cursor-not-allowed"}`}
                      >
-                        <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs ${(createdEventId || editEventId) ? "bg-white/10 text-white/60 group-hover:bg-blue-500/20 group-hover:text-blue-500 transition-all" : "bg-white/5 text-white/20"}`}>02</div>
+                        <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs ${(createdEventId || editEventId) ? "bg-white/10 text-white/60 group-hover:bg-tile/20 group-hover:text-[#7ec4be] transition-all" : "bg-white/5 text-white/20"}`}>02</div>
                         <p className={`text-xs font-black uppercase tracking-widest ${(createdEventId || editEventId) ? "text-white/60 group-hover:text-white transition-all" : "text-white/40"}`}>Set up teams</p>
                      </div>
                      <div 
@@ -552,16 +552,16 @@ export default function CreateEventPage() {
                            toast.error("Please create the operation first.");
                          }
                        }}
-                       className={`flex items-center gap-4 p-5 rounded-3xl border transition-all ${(createdEventId || editEventId) ? "bg-white/[0.02] border-white/10 hover:border-blue-500/30 cursor-pointer group" : "bg-white/[0.01] border-white/5 opacity-40 cursor-not-allowed"}`}
+                       className={`flex items-center gap-4 p-5 rounded-3xl border transition-all ${(createdEventId || editEventId) ? "bg-white/[0.02] border-white/10 hover:border-tile/30 cursor-pointer group" : "bg-white/[0.01] border-white/5 opacity-40 cursor-not-allowed"}`}
                      >
-                        <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs ${(createdEventId || editEventId) ? "bg-white/10 text-white/60 group-hover:bg-blue-500/20 group-hover:text-blue-500 transition-all" : "bg-white/5 text-white/20"}`}>03</div>
+                        <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs ${(createdEventId || editEventId) ? "bg-white/10 text-white/60 group-hover:bg-tile/20 group-hover:text-[#7ec4be] transition-all" : "bg-white/5 text-white/20"}`}>03</div>
                         <p className={`text-xs font-black uppercase tracking-widest ${(createdEventId || editEventId) ? "text-white/60 group-hover:text-white transition-all" : "text-white/40"}`}>Directors</p>
                      </div>
                   </div>
                </div>
 
                <div className="pt-10 border-t border-white/5 space-y-6">
-                  <Button onClick={handleSubmit} disabled={loading} className="w-full h-16 bg-blue-600 hover:bg-blue-700 text-white rounded-3xl font-black uppercase tracking-widest text-[10px] shadow-2xl shadow-blue-600/40 transition-all border border-blue-500/50">
+                  <Button onClick={handleSubmit} disabled={loading} className="hr-on-dark w-full h-16 bg-pomegranate hover:bg-pomegranate/90 text-white rounded-3xl font-black uppercase tracking-widest text-[10px] shadow-2xl shadow-pomegranate/30 transition-all border border-tile/50">
                      {loading ? "INITIALIZING..." : isEditMode ? "SYNC OVERRIDE" : "DEPLOY OPERATION"}
                   </Button>
                   <div className="p-6 bg-white/[0.01] border border-white/5 rounded-3xl">

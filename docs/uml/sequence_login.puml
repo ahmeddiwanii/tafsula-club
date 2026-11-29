@@ -1,0 +1,56 @@
+@startuml sequence_login
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+title Sequence — Authentication & role-based dashboard access
+
+actor "User" as U
+participant "Browser\n(/auth/login)" as UI
+participant "NextAuth\nCredentialsProvider" as NA
+participant "middleware.ts" as MW
+participant "/dashboard\n(page.tsx)" as Dash
+database "PostgreSQL\n(via Prisma)" as DB
+
+U -> UI : submit email + password
+UI -> NA : POST /api/auth/callback/credentials
+
+NA -> DB : user.findUnique({ email })
+alt user not found OR password mismatch\n(bcrypt.compare fails)
+  DB --> NA : null / invalid
+  NA --> UI : authentication error
+  UI --> U : show login error
+else credentials valid
+  DB --> NA : User { id, role, organizationId, ... }
+  NA -> NA : issue JWT session\n(session.strategy = jwt)
+  NA --> UI : Set-Cookie session token
+  UI -> Dash : GET /dashboard
+  Dash -> NA : getServerSession(authOptions)
+  NA --> Dash : session.user.role
+
+  alt role = SUPERADMIN
+    Dash --> UI : redirect /dashboard/admin
+  else role = HR
+    Dash --> UI : redirect /dashboard/hr
+  else role = REGULAR_USER
+    Dash --> UI : redirect /events
+  else role = MEMBER
+    Dash --> UI : redirect /dashboard/member
+  end
+
+  UI -> MW : subsequent /dashboard/* requests
+  MW -> MW : getToken(req)\nrole / memberStatus guards
+
+  alt MEMBER && memberStatus = AWAITING_HR\n&& not on /waiting
+    MW --> UI : redirect /dashboard/member/waiting
+  else MEMBER && memberStatus = REJECTED
+    MW --> UI : redirect /auth/login?message=rejected
+  else role mismatch for path\n(e.g. MEMBER → /dashboard/hr)
+    MW --> UI : redirectBasedOnRole(role)
+  else authorized
+    MW --> UI : NextResponse.next()
+  end
+end
+
+@enduml

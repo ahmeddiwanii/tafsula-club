@@ -1,0 +1,40 @@
+\chapter{General Introduction}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+In recent years, student and youth clubs have multiplied across universities and institutes, playing a central role in extracurricular life, skill development, and community building. However, most of these organizations still rely on disconnected tools -- Excel sheets for member lists, Facebook or WhatsApp groups for communication, and paper or Google Forms for event registration. This fragmentation leads to lost information, duplicated effort, and a poor experience for both club bureaus and members.
+
+This report documents the design and development of \textbf{Tafsula}, a web platform conceived to centralize the entire lifecycle of a youth club: discovery, recruitment, membership management, events, teamwork, and member engagement, all within a single multi-tenant system.
+
+\section{Motivation}
+
+The motivation behind Tafsula stems from a direct observation: clubs need software that understands their actual workflow -- recruitment campaigns, bureau approval of new members, event visibility rules (public, members-only, private), task delegation within teams, and a lightweight points/reward system to encourage participation. Generic tools (spreadsheets, generic form builders, or social media groups) do not model these processes natively, forcing club bureaus to patch together ad-hoc solutions.
+
+\section{Objectives}
+
+The main objectives of this integration project are:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item To design and implement a \textbf{multi-tenant} web platform where each club (``organization'') operates independently within a shared system.
+    \item To implement a \textbf{role-based access control} model distinguishing platform administrators, club bureaus (HR), members, and public/unauthenticated users.
+    \item To provide a complete \textbf{membership lifecycle}: public discovery, configurable recruitment forms, bureau approval/rejection, and invite links.
+    \item To implement an \textbf{events module} supporting different visibility levels, registration, approval workflows, and QR-code-based attendance tracking.
+    \item To implement \textbf{teams and task management} with assignment, submission, review, and a points/credit system rewarding member participation.
+    \item To apply an \textbf{Agile/Scrum methodology}, structuring the development into sprints with clear, incremental deliverables.
+    \item To document the system using standard \textbf{UML diagrams} (use case, class, sequence) reflecting the actual implementation.
+\end{itemize}
+
+\section{Report Structure}
+
+This report is organized as follows:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \textbf{Chapter 2 -- Project Context} introduces the problem domain, the positioning of Tafsula, and a brief comparison with existing solutions.
+    \item \textbf{Chapter 3 -- Requirements Analysis} details the functional and non-functional requirements, the identified actors, and the use case diagram.
+    \item \textbf{Chapter 4 -- System Design} presents the technical architecture, the domain model (class diagrams), and the dynamic behavior of key workflows (sequence diagrams).
+    \item \textbf{Chapter 5 -- Methodology and Sprint Planning} describes the Agile/Scrum approach adopted and the content of each sprint.
+    \item \textbf{Chapter 6 -- Implementation} presents the technologies used and illustrates the realization of the platform's main modules.
+    \item \textbf{Chapter 7 -- Testing and Validation} describes the verification approach used to validate the system's behavior.
+    \item \textbf{Chapter 8 -- General Conclusion} summarizes the work accomplished and discusses limitations and future perspectives.
+\end{itemize}

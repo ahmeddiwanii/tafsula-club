@@ -1,16 +1,17 @@
 "use client"
 
 import type React from "react"
-import { useState } from "react"
-import { useRouter } from "next/navigation"
+import { useState, Suspense } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { motion } from "framer-motion"
 import { ArrowRight, Eye, EyeOff, Mail, Lock, User, Sparkles, CheckCircle2 } from "lucide-react"
 import { LogoWordmark } from "@/components/brand/logo"
 import { BrandFigure } from "@/components/brand/figures"
 
-export default function RegisterPage() {
+function RegisterForm() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -61,7 +62,14 @@ export default function RegisterPage() {
         return
       }
 
-      router.push("/auth/login?message=registered")
+      const callbackUrl = searchParams.get("callbackUrl")
+      const safeCallback =
+        callbackUrl && callbackUrl.startsWith("/") && !callbackUrl.startsWith("//")
+          ? callbackUrl
+          : ""
+      const loginQs = new URLSearchParams({ message: "registered" })
+      if (safeCallback) loginQs.set("callbackUrl", safeCallback)
+      router.push(`/auth/login?${loginQs.toString()}`)
     } catch (error) {
       setError("Network error. Please check your connection and try again.")
       setIsLoading(false)
@@ -137,7 +145,7 @@ export default function RegisterPage() {
           {/* Form Card */}
           <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] backdrop-blur-xl p-8 shadow-2xl">
             <div className="mb-6">
-              <h2 className="text-2xl font-bold text-white mb-1" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Create your account</h2>
+              <h2 className="mb-1 text-2xl font-semibold text-jasmine" style={{ fontFamily: "Fraunces, serif" }}>Create your account</h2>
               <p className="text-sm text-white/40">Start your journey with Tafsula</p>
             </div>
 
@@ -273,5 +281,19 @@ export default function RegisterPage() {
         </motion.div>
       </div>
     </div>
+  )
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-jasmine">
+          <div className="h-10 w-10 animate-spin rounded-full border-2 border-soot/20 border-t-soot" />
+        </div>
+      }
+    >
+      <RegisterForm />
+    </Suspense>
   )
 }

@@ -9,14 +9,14 @@ import type { NextRequest } from "next/server"
  */
 export async function POST(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getAuthSession()
     const { id: eventId } = await params
 
     if (!session?.user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+      return NextResponse.json({ error: "Please sign in to submit a request." }, { status: 401 })
     }
 
     const { preferredTeamId, message } = await req.json()
@@ -31,7 +31,7 @@ export async function POST(
     })
 
     if (!event) {
-      return NextResponse.json({ error: "Mission Intel Missing" }, { status: 404 })
+      return NextResponse.json({ error: "Event not found" }, { status: 404 })
     }
 
     // 2. Create or Update Registration
@@ -64,8 +64,8 @@ export async function POST(
       dispatchNotification({
         userId: staffId,
         type: "TEAM_JOINED", // Reusing or could add NEW_REGISTRATION
-        title: "Inbound Asset Signal",
-        message: `${session.user.name} has requested deployment for mission: ${event.title}. ${preferredTeamId ? "Squad preference indicated." : ""}`,
+        title: "New event registration request",
+        message: `${session.user.name} requested to join ${event.title}.${preferredTeamId ? " Team preference noted." : ""}`,
         actionUrl: `/dashboard/hr/events/${eventId}`
       })
     )
@@ -74,7 +74,7 @@ export async function POST(
 
     return NextResponse.json({ success: true, registration })
   } catch (error) {
-    console.error("[REQUEST_FAILURE] Signal jammed:", error)
+    console.error("[EVENT_REQUEST]", error)
     return NextResponse.json({ error: "Internal server error" }, { status: 500 })
   }
 }

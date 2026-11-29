@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { motion } from "framer-motion"
 import { useState } from "react"
-import { ArrowRight, DoorOpen, Heart, Play, Sparkles, Users } from "lucide-react"
+import { ArrowRight, CalendarDays, DoorOpen, Heart, Play, Sparkles, Users } from "lucide-react"
 import { PublicShell } from "@/components/brand/public-shell"
 import { LogoWordmark } from "@/components/brand/logo"
 import { BureauMock, MemberMock } from "@/components/brand/device-mocks"
@@ -11,6 +11,7 @@ import { BrandFigure } from "@/components/brand/figures"
 import { InviteMascot } from "@/components/brand/invite-mascot"
 import { landingCopy } from "@/lib/landing-copy"
 import { useLocale } from "@/lib/i18n/locale-context"
+import { HomeChatbot } from "@/components/assistant/home-chatbot"
 
 export default function Home() {
   const { locale, t } = useLocale()
@@ -116,9 +117,18 @@ export default function Home() {
                 </span>
                 {copy.ctaPrimary}
               </Link>
+              <Link
+                href="/events"
+                className="inline-flex items-center justify-center gap-2.5 rounded-full bg-black/70 py-3 pl-3 pr-5 text-sm font-semibold text-white no-underline ring-1 ring-white/15 backdrop-blur-sm sm:bg-black/75 sm:py-2.5 sm:pl-2.5 sm:ring-white/10"
+              >
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/10">
+                  <CalendarDays className="h-3.5 w-3.5" />
+                </span>
+                {copy.ctaEvents}
+              </Link>
               <a
                 href="#how"
-                className="inline-flex items-center justify-center gap-2.5 rounded-full bg-black/70 py-3 pl-3 pr-5 text-sm font-semibold text-white no-underline ring-1 ring-white/15 backdrop-blur-sm sm:bg-black/75 sm:py-2.5 sm:pl-2.5 sm:ring-white/10"
+                className="inline-flex items-center justify-center gap-2.5 rounded-full bg-black/55 py-3 pl-3 pr-5 text-sm font-semibold text-white/90 no-underline ring-1 ring-white/10 backdrop-blur-sm sm:py-2.5 sm:pl-2.5"
               >
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/10">
                   <Play className="h-3 w-3 fill-white" />
@@ -414,6 +424,7 @@ export default function Home() {
           </div>
         </footer>
       </div>
+      <HomeChatbot />
     </PublicShell>
   )
 }

@@ -8,7 +8,7 @@ import { Button } from "../../../../../../components/ui/button"
 import { Badge } from "../../../../../../components/ui/badge"
 import { Input } from "../../../../../../components/ui/input"
 import { UserRole } from "../../../../../../types/user"
-import { DashboardLayout } from "../../../../../../components/layout/dashboard-layout"
+import { HRLayout } from "../../../../../../components/layout/hr-layout"
 import { ArrowLeft, Loader2, Upload, Trash2, Download, ChevronLeft, ChevronRight, X } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 
@@ -105,16 +105,16 @@ export default function EventGalleryPage() {
 
   if (loading) {
     return (
-      <DashboardLayout role={UserRole.HR}>
+      <HRLayout>
         <div className="flex items-center justify-center min-h-[400px]">
           <Loader2 className="w-8 h-8 animate-spin" />
         </div>
-      </DashboardLayout>
+      </HRLayout>
     )
   }
 
   return (
-    <DashboardLayout role={UserRole.HR}>
+    <HRLayout>
       <div className="space-y-6 max-w-7xl">
         <div className="flex items-center gap-4">
           <Link href="/dashboard/hr/events">
@@ -383,6 +383,6 @@ export default function EventGalleryPage() {
           </CardContent>
         </Card>
       </div>
-    </DashboardLayout>
+    </HRLayout>
   )
 }

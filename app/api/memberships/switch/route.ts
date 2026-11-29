@@ -30,15 +30,25 @@ export async function POST(req: Request) {
 
   await activateMembership(session.user.id, organizationId)
 
-  const redirectTo =
-    membership.status === "AWAITING_HR"
-      ? "/dashboard/member/waiting"
-      : "/dashboard/member/home"
+  const refreshed = await prisma.organizationMembership.findUnique({
+    where: {
+      userId_organizationId: { userId: session.user.id, organizationId },
+    },
+  })
+
+  let redirectTo = "/dashboard/member"
+  if (refreshed?.status === "AWAITING_HR") {
+    redirectTo = "/dashboard/member/waiting"
+  } else if (refreshed?.role === "HR" || refreshed?.role === "SUPERADMIN") {
+    redirectTo = "/dashboard/hr"
+  } else if (refreshed?.status === "ACCEPTED") {
+    redirectTo = "/dashboard/member"
+  }
 
   return NextResponse.json({
     success: true,
     organizationId,
-    status: membership.status,
+    status: refreshed?.status ?? membership.status,
     redirectTo,
   })
 }

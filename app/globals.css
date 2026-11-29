@@ -698,7 +698,7 @@
 .hr-workspace {
   color: #23332f;
   color-scheme: light;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: Figtree, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 #hr-main-content h1,
@@ -715,9 +715,9 @@
 }
 
 #hr-main-content :is(input, select, textarea):focus {
-  border-color: #718b48;
-  outline-color: #718b48;
-  --tw-ring-color: #718b48;
+  border-color: #1F5C57;
+  outline-color: #1F5C57;
+  --tw-ring-color: #1F5C57;
 }
 
 #hr-main-content [class*="bg-white/["]:not(.hr-hero *),
@@ -751,16 +751,34 @@
   border-radius: 1.25rem !important;
 }
 
-#hr-main-content [class~="text-white"]:not(.hr-hero *),
-#hr-main-content [class*="text-white/"]:not(.hr-hero *) {
+/*
+  Legacy dark-UI pages used text-white on light cards after the HR shell went light.
+  Remap those — BUT never on solid dark CTAs (bg-[#203b36], pomegranate, etc.)
+  or contrast collapses (dark green button + dark text).
+*/
+#hr-main-content [class~="text-white"]:not(.hr-hero *):not(.hr-on-dark):not(.hr-on-dark *):not([class*="bg-[#203b36]"]):not([class*="bg-[#19332f]"]):not([class*="bg-[#2d5148]"]):not([class*="bg-[#1e302d]"]):not([class*="bg-[#161210]"]):not([class*="bg-pomegranate"]):not([class*="bg-[#9C1C28]"]):not([class*="bg-soot"]):not([class*="bg-tile"]):not([class*="bg-[#1F5C57]"]),
+#hr-main-content [class*="text-white/"]:not(.hr-hero *):not(.hr-on-dark):not(.hr-on-dark *):not([class*="bg-[#203b36]"]):not([class*="bg-[#19332f]"]):not([class*="bg-[#2d5148]"]):not([class*="bg-[#1e302d]"]):not([class*="bg-[#161210]"]):not([class*="bg-pomegranate"]):not([class*="bg-[#9C1C28]"]):not([class*="bg-soot"]):not([class*="bg-tile"]):not([class*="bg-[#1F5C57]"]) {
   color: #34443e !important;
 }
 
 #hr-main-content .hr-hero [class~="text-white"],
-#hr-main-content .hr-hero [class*="text-white/"] {
+#hr-main-content .hr-hero [class*="text-white/"],
+#hr-main-content .hr-on-dark,
+#hr-main-content .hr-on-dark * {
   color: #fff !important;
 }
 
+/* Solid brand / dark CTAs — always readable light text + icons */
+#hr-main-content :is(a, button, span, div)[class*="bg-[#203b36]"],
+#hr-main-content :is(a, button, span, div)[class*="bg-[#19332f]"],
+#hr-main-content :is(a, button, span, div)[class*="bg-[#2d5148]"],
+#hr-main-content :is(a, button, span, div)[class*="bg-[#1e302d]"],
+#hr-main-content :is(a, button, span, div)[class*="bg-[#161210]"],
+#hr-main-content :is(a, button, span, div)[class*="bg-pomegranate"],
+#hr-main-content :is(a, button, span, div)[class*="bg-[#9C1C28]"],
+#hr-main-content :is(a, button, span, div)[class*="bg-soot"],
+#hr-main-content :is(a, button, span, div)[class*="bg-tile"],
+#hr-main-content :is(a, button, span, div)[class*="bg-[#1F5C57]"],
 #hr-main-content :is(a, button)[class*="bg-blue-"],
 #hr-main-content :is(a, button)[class*="bg-indigo-"],
 #hr-main-content :is(a, button)[class*="bg-emerald-"],
@@ -770,6 +788,16 @@
   color: #fff !important;
 }
 
+#hr-main-content :is(a, button, span, div)[class*="bg-[#203b36]"] *,
+#hr-main-content :is(a, button, span, div)[class*="bg-[#19332f]"] *,
+#hr-main-content :is(a, button, span, div)[class*="bg-[#2d5148]"] *,
+#hr-main-content :is(a, button, span, div)[class*="bg-[#1e302d]"] *,
+#hr-main-content :is(a, button, span, div)[class*="bg-[#161210]"] *,
+#hr-main-content :is(a, button, span, div)[class*="bg-pomegranate"] *,
+#hr-main-content :is(a, button, span, div)[class*="bg-[#9C1C28]"] *,
+#hr-main-content :is(a, button, span, div)[class*="bg-soot"] *,
+#hr-main-content :is(a, button, span, div)[class*="bg-tile"] *,
+#hr-main-content :is(a, button, span, div)[class*="bg-[#1F5C57]"] *,
 #hr-main-content :is(a, button)[class*="bg-blue-"] *,
 #hr-main-content :is(a, button)[class*="bg-indigo-"] *,
 #hr-main-content :is(a, button)[class*="bg-emerald-"] *,

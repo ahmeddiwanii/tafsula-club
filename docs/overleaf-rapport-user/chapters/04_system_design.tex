@@ -1,0 +1,187 @@
+\chapter{System Design}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+This chapter presents the technical architecture of Tafsula, its domain model through class diagrams, and the dynamic behavior of its key workflows through sequence diagrams.
+
+\section{Technical Architecture}
+
+Tafsula follows a \textbf{modular monolith} architecture built on \textbf{Next.js 15} (App Router). Business logic is organized into API route handlers (\texttt{app/api/**/route.ts}) and shared library modules (\texttt{lib/*.ts}), rather than a classic layered Controller/Service/Repository structure. This choice favors simplicity and fast iteration, appropriate for a single-team, single-deployment application.
+
+\begin{table}[H]
+\centering
+\caption{Technology stack of the Tafsula platform}
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Layer} & \textbf{Technology} \\
+\midrule
+Framework & Next.js 15 (App Router) \\
+Language & TypeScript \\
+UI & React 18, Tailwind CSS, Radix UI, Framer Motion, Recharts \\
+Authentication & NextAuth v4, Credentials provider, JWT sessions \\
+Password hashing & bcryptjs \\
+ORM & Prisma 6 \\
+Database & PostgreSQL (hosted on Supabase) \\
+Email & Nodemailer (optional SMTP, soft-fail if unset) \\
+QR codes & \texttt{qrcode} npm package \\
+Hosting target & Vercel + hosted PostgreSQL \\
+Mobile access & REST endpoints under \texttt{app/api/mobile/*} \\
+Public AI assistant & Gemini API (\texttt{@google/genai}), server-side only \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The high-level architecture can be summarized as follows:
+
+\begin{verbatim}
+[Browser / Mobile client]
+        |
+        v
+[Next.js App Router]
+  - Public pages (app/*.tsx)
+  - Auth pages (app/auth/*)
+  - Role dashboards (app/dashboard/{admin|hr|member})
+  - API Route Handlers (app/api/**/route.ts)
+        |
+        |-- lib/auth.ts, lib/request-auth.ts, middleware.ts
+        |-- lib/membership.ts, lib/credits.ts, lib/points.ts
+        |-- lib/email.ts, lib/notifications.ts
+        |-- lib/assistant/* (grounding + Gemini chat)
+        |-- Prisma Client (lib/db.ts)
+                |
+                v
+        [PostgreSQL]
+\end{verbatim}
+
+\subsection{Multi-Tenancy}
+
+Almost all club-related data is scoped by \texttt{organizationId}. A single user may hold several \texttt{organizationMembership} rows (one per club they belong to), while \texttt{user.organizationId} represents their currently \textbf{active} club context, which they can switch at will.
+
+\subsection{Access Control}
+
+Access control is enforced at three levels:
+
+\begin{enumerate}[leftmargin=1.2cm]
+    \item \textbf{Middleware} (\texttt{middleware.ts}): blocks unauthenticated access to \texttt{/dashboard/*}, and enforces role-based path prefixes (\texttt{/dashboard/admin} $\rightarrow$ \texttt{SUPERADMIN} only, \texttt{/dashboard/hr} $\rightarrow$ \texttt{HR}, \texttt{/dashboard/member} $\rightarrow$ \texttt{MEMBER}). Members with status \texttt{AWAITING\_HR} are redirected to a waiting page; \texttt{REJECTED} members are redirected to login with an explanatory message.
+    \item \textbf{Post-login router} (\texttt{app/dashboard/page.tsx}): redirects each role to its dedicated dashboard.
+    \item \textbf{API-level checks}: every sensitive API route re-validates the session and the caller's \texttt{organizationId} and role before executing any action.
+\end{enumerate}
+
+\section{Domain Model (Class Diagrams)}
+
+Given the size of the data model, the class diagram is split into three logically cohesive views: core identity \& clubs, the events module, and teams/tasks/club life.
+
+\subsection{Core Domain: Identity \& Clubs}
+
+Figure~\ref{fig:class-core} presents the core entities: \texttt{User}, \texttt{Organization}, \texttt{OrganizationMembership} (the many-to-many link between users and clubs, carrying a status), \texttt{OrganizationJoinRequest} (a request to \textit{create} a new club on the platform), \texttt{Profile}, and \texttt{OrganizationProfile}, together with the \texttt{MembershipService} and \texttt{AuthService} library modules that operate on them.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figures/class_diagram_core.png}
+    \caption{Class diagram -- Core domain: identity and clubs}
+    \label{fig:class-core}
+\end{figure}
+
+A key distinction, often a source of confusion, is made explicit in this diagram: an \texttt{OrganizationJoinRequest} represents a request to \textbf{create a new club} on the platform (reviewed by a \texttt{SUPERADMIN}), while an \texttt{OrganizationMembership} represents a request to \textbf{join an existing club} (reviewed by that club's \texttt{HR} bureau).
+
+\subsection{Events Module}
+
+Figure~\ref{fig:class-events} presents the events module: the \texttt{Event} entity (with its \texttt{visibility} and \texttt{status} enumerations), \texttt{EventRegistration}, \texttt{EventAttendance}, \texttt{EventApprovalRequest}, \texttt{EventQRCode}, \texttt{EventFeedback}, and the supporting \texttt{CreditsService} and \texttt{EmailService} library modules.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figures/class_diagram_events.png}
+    \caption{Class diagram -- Events module}
+    \label{fig:class-events}
+\end{figure}
+
+\subsection{Teams, Tasks, and Club Life}
+
+Figure~\ref{fig:class-teams} presents the teams and task-management module: \texttt{Team}, \texttt{TeamMember}, \texttt{TeamDirector}, \texttt{TeamTask}, \texttt{TeamTaskAssignment} (per-member assignment with submission/approval workflow and credits awarded), as well as the club-life entities \texttt{Proposal} (member ideas) and \texttt{OrganizationPost} (club news).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figures/class_diagram_teams.png}
+    \caption{Class diagram -- Teams, tasks, and club life}
+    \label{fig:class-teams}
+\end{figure}
+
+\subsection{Networking Contacts}
+
+Figure~\ref{fig:class-contacts} models the club networking book. A \texttt{Contact} belongs to one \texttt{Organization} and is created by a \texttt{User}. Visibility is explicit:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \texttt{PRIVATE}: only the member who added the contact (HR may still manage it);
+    \item \texttt{ORG}: bureau/HR only -- organization-internal network;
+    \item \texttt{MEMBERS}: shared with every accepted member of the club (``public'' inside the club, never the open internet).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/class_diagram_contacts.png}
+    \caption{Class diagram -- Networking contacts and visibility}
+    \label{fig:class-contacts}
+\end{figure}
+
+\section{Dynamic Behavior (Sequence Diagrams)}
+
+\subsection{Authentication and Role-Based Dashboard Access}
+
+Figure~\ref{fig:seq-login} illustrates the login flow: credential verification through NextAuth's \texttt{CredentialsProvider}, JWT session issuance, and the role-based redirection performed both at first dashboard access and on every subsequent request via \texttt{middleware.ts}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/sequence_login.png}
+    \caption{Sequence diagram -- Authentication and role-based dashboard access}
+    \label{fig:seq-login}
+\end{figure}
+
+\subsection{Joining a Club and Bureau Approval}
+
+Figure~\ref{fig:seq-join} illustrates the full membership lifecycle: a public user submits the recruitment form, which creates an \texttt{OrganizationMembership} in \texttt{AWAITING\_HR} status; the bureau then reviews the request and either approves it (activating the membership and promoting the user to \texttt{MEMBER}) or rejects it (falling back to another accepted club, if any).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figures/sequence_join_club.png}
+    \caption{Sequence diagram -- Join club (recruitment) and bureau approval}
+    \label{fig:seq-join}
+\end{figure}
+
+\subsection{Public Event Registration}
+
+Figure~\ref{fig:seq-event} illustrates the event registration workflow, including the visibility checks performed by \texttt{POST /api/events/\{id\}/register} (public, organization-only, members-only, private), capacity and duplicate-registration checks, and the optional approval-request sub-flow for events that require explicit bureau approval.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figures/sequence_event_register.png}
+    \caption{Sequence diagram -- Public event registration}
+    \label{fig:seq-event}
+\end{figure}
+
+\subsection{Networking Contact Sharing}
+
+Figure~\ref{fig:seq-contacts} shows how a member captures a private contact, how the bureau promotes it to \texttt{ORG} or \texttt{MEMBERS}, and how other members then see shared contacts through \texttt{GET /api/contacts}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/sequence_contacts.png}
+    \caption{Sequence diagram -- Member adds a contact; HR sets visibility}
+    \label{fig:seq-contacts}
+\end{figure}
+
+\subsection{Home AI Assistant (Gemini)}
+
+Figure~\ref{fig:seq-assistant} describes the public home chatbot: the browser posts to \texttt{/api/public/assistant/chat}; the server loads a live grounding bundle (organizations + upcoming events + FAQ/product rules), calls Gemini with a strict system prompt, and returns an answer plus suggested deep links. The API key never leaves the server.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/sequence_assistant.png}
+    \caption{Sequence diagram -- Ask Tafsula home assistant}
+    \label{fig:seq-assistant}
+\end{figure}
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+This chapter presented the technical architecture, domain model, and dynamic workflows underlying the Tafsula platform, including the networking-contacts and AI-assistant extensions. The next chapter describes the Agile/Scrum methodology followed to implement this design incrementally.

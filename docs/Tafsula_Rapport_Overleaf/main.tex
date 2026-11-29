@@ -1,0 +1,437 @@
+% =============================================================================
+%  Rapport de stage / Projet d'intégration de fin d'année — Tafsula
+%  Overleaf : compiler avec pdfLaTeX (ou XeLaTeX si vous activez l'arabe)
+% =============================================================================
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{tocloft}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=blue!50!black,
+  citecolor=black
+}
+
+\onehalfspacing
+\setlength{\parskip}{0.4em}
+
+% --- PERSONNALISER ICI -------------------------------------------------------
+\newcommand{\StudentName}{[Votre Prénom NOM]}
+\newcommand{\StudentId}{[Matricule]}
+\newcommand{\University}{[Nom de l'université / école]}
+\newcommand{\Department}{[Département / Filière]}
+\newcommand{\Supervisor}{[Encadrant académique]}
+\newcommand{\CompanyTutor}{[Encadrant professionnel — si applicable]}
+\newcommand{\AcademicYear}{2025--2026}
+\newcommand{\ReportTitle}{Conception et réalisation de Tafsula\\[0.3em]
+\large Plateforme numérique de gestion des clubs et associations de jeunesse}
+\newcommand{\DefenseDate}{[Date de soutenance]}
+% -----------------------------------------------------------------------------
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Tafsula — Rapport de projet}
+\fancyhead[R]{\small \AcademicYear}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+% =============================================================================
+% PAGE DE GARDE
+% =============================================================================
+\begin{titlepage}
+\centering
+\vspace*{1cm}
+{\large \University\par}
+{\large \Department\par}
+\vspace{1.5cm}
+{\LARGE\bfseries Rapport de projet d'intégration\par}
+\vspace{0.5cm}
+{\large Année universitaire \AcademicYear\par}
+\vspace{2cm}
+{\LARGE\bfseries \ReportTitle\par}
+\vspace{2cm}
+\begin{flushleft}
+Réalisé par : \textbf{\StudentName}\\
+Matricule : \StudentId\\[1em]
+Encadré par : \textbf{\Supervisor}\\
+Tutorat professionnel : \textbf{\CompanyTutor}\\[1em]
+Date de soutenance : \DefenseDate
+\end{flushleft}
+\vfill
+{\small Document généré pour soutenance — diagrams UML issus du code source Tafsula.}
+\end{titlepage}
+
+% =============================================================================
+\clearpage
+\chapter*{Remerciements}
+\addcontentsline{toc}{chapter}{Remerciements}
+Je tiens à remercier mon encadrant académique, \Supervisor, pour ses conseils
+et son accompagnement tout au long de ce projet.
+Je remercie également \CompanyTutor\ ainsi que toutes les personnes qui ont
+contribué, par leurs retours ou leur soutien, à la réalisation de la plateforme
+Tafsula.
+\vspace{1em}
+\textit{[Personnalisez ce chapitre avant la soutenance.]}
+
+% =============================================================================
+\clearpage
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+\textbf{Tafsula} est une plateforme web multi-tenant destinée aux clubs et
+associations de jeunesse en Tunisie. Elle unifie la découverte publique des
+clubs et événements, l'adhésion, la gestion bureau (membres, recrutement,
+équipes, tâches, points) et l'administration de la plateforme.
+
+Le présent rapport décrit le contexte, l'analyse des besoins, la conception UML
+(diagrammes de cas d'utilisation, de classes et de séquence), l'architecture
+technique (Next.js~15, NextAuth, Prisma/PostgreSQL) et les principaux flux
+réalisés.
+
+\paragraph{Mots-clés.}
+gestion de clubs, événements, multi-tenant, Next.js, Prisma, UML, jeunesse.
+
+\vspace{1.5em}
+\begin{center}\rule{0.4\textwidth}{0.4pt}\end{center}
+\vspace{1em}
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\textbf{Tafsula} is a multi-tenant web platform for youth clubs and associations
+in Tunisia. It combines public discovery of clubs and events, membership flows,
+bureau operations (members, recruitment, teams, tasks, points) and platform
+administration.
+
+This report presents the problem context, requirements analysis, UML design
+(use case, class and sequence diagrams), the technical architecture
+(Next.js~15, NextAuth, Prisma/PostgreSQL) and the main implemented workflows.
+
+\paragraph{Keywords.}
+club management, events, multi-tenant, Next.js, Prisma, UML, youth.
+
+% =============================================================================
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+
+% =============================================================================
+\chapter{Introduction}
+\section{Contexte}
+Les clubs étudiants et associations de jeunesse s'appuient souvent sur des
+outils dispersés (groupes de messagerie, tableurs, affiches). Cette dispersion
+complique le recrutement, le suivi des membres, l'organisation d'événements et
+la valorisation du travail accompli.
+
+\section{Problématique}
+Comment offrir aux clubs un système unique, accessible sur le web, permettant~:
+\begin{itemize}[leftmargin=1.5em]
+  \item la découverte publique des clubs et des événements~;
+  \item l'adhésion et la validation par le bureau~;
+  \item la gestion opérationnelle (équipes, tâches, présence, points)~;
+  \item une administration transverse de la plateforme~?
+\end{itemize}
+
+\section{Objectifs du projet}
+\begin{enumerate}[leftmargin=1.5em]
+  \item Concevoir une architecture multi-rôles et multi-organisations.
+  \item Réaliser les interfaces publique, membre, bureau (HR) et super-admin.
+  \item Modéliser le système (UML) à partir du code réellement livré.
+  \item Valider les flux critiques (authentification, adhésion, inscription événement).
+\end{enumerate}
+
+\section{Structure du rapport}
+Le chapitre~\ref{ch:presentation} présente le produit et les acteurs.
+Le chapitre~\ref{ch:analyse} synthétise l'analyse des besoins.
+Le chapitre~\ref{ch:conception} détaille la conception UML.
+Le chapitre~\ref{ch:architecture} décrit l'architecture technique.
+Le chapitre~\ref{ch:realisation} revient sur la réalisation.
+Le chapitre~\ref{ch:conclusion} conclut et ouvre des perspectives.
+
+% =============================================================================
+\chapter{Présentation du projet}
+\label{ch:presentation}
+
+\section{Présentation de Tafsula}
+Tafsula se positionne comme un \emph{système d'exploitation} pour les clubs~:
+un espace où le bureau pilote la vie du club, où les membres suivent missions
+et événements, et où le public découvre les portes d'entrée (clubs, soirées,
+formations).
+
+\section{Périmètre fonctionnel}
+\begin{table}[H]
+\centering
+\caption{Surfaces produit et rôles associés}
+\label{tab:surfaces}
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+\textbf{Surface} & \textbf{Fonctions principales} & \textbf{Rôle} \\
+\midrule
+Site public & Accueil, clubs, événements publics & Visiteur / Public \\
+Espace membre & Tâches, équipes, news, points, profil & MEMBER \\
+Bureau (HR) & Recrutement, membres, événements, équipes, idées & HR \\
+Admin plateforme & Clubs, utilisateurs, demandes de création & SUPERADMIN \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Acteurs}
+Les rôles sont définis dans le code (\texttt{user\_role} / \texttt{UserRole})~:
+\begin{description}[leftmargin=1.5em]
+  \item[Visiteur] non authentifié~; consultation publique.
+  \item[Utilisateur public (\texttt{REGULAR\_USER})] compte créé, sans club actif~; peut s'inscrire aux événements publics et demander à rejoindre un club.
+  \item[Membre (\texttt{MEMBER})] appartenance à une organisation~; tableau de bord club.
+  \item[Bureau (\texttt{HR})] gestion de l'organisation active.
+  \item[Administrateur (\texttt{SUPERADMIN})] supervision transverse.
+\end{description}
+
+Un utilisateur peut appartenir à plusieurs clubs via
+\texttt{organizationMembership}~; le champ \texttt{user.organizationId}
+désigne le club \emph{actif}.
+
+% =============================================================================
+\chapter{Analyse des besoins}
+\label{ch:analyse}
+
+\section{Besoins fonctionnels (extrait)}
+\begin{itemize}[leftmargin=1.5em]
+  \item Inscription / connexion avec redirection selon le rôle.
+  \item Découverte et inscription aux événements publics (avec règles de
+        visibilité~: PUBLIC, ORG\_ONLY, MEMBERS\_ONLY, PRIVATE).
+  \item Formulaire de recrutement configurable et validation bureau.
+  \item Gestion d'équipes, tâches assignées, soumission et approbation
+        (attribution de points).
+  \item Invitations par lien e-mail, code membre privé (\texttt{memberCode}).
+  \item Administration~: création de clubs, attribution de rôles.
+\end{itemize}
+
+\section{Besoins non fonctionnels}
+\begin{itemize}[leftmargin=1.5em]
+  \item Application web responsive (Next.js App Router).
+  \item Authentification sécurisée (JWT NextAuth, mots de passe hachés bcrypt).
+  \item Isolation logique multi-tenant par \texttt{organizationId}.
+  \item Notifications in-app et e-mails optionnels (SMTP).
+\end{itemize}
+
+\section{Contraintes}
+Stack choisie~: TypeScript, Next.js~15, Prisma, PostgreSQL (Supabase),
+déploiement type Vercel. Pas d'architecture microservices~: monolithe modulaire
+adapté à la taille du projet et aux délais académiques.
+
+% =============================================================================
+\chapter{Conception UML}
+\label{ch:conception}
+
+Les diagrammes suivants sont générés avec PlantUML à partir de l'analyse du
+dépôt source (routes, schémas Prisma, bibliothèques \texttt{lib/}). Les modèles
+liés à d'anciennes évaluations DISC ont été exclus du périmètre de conception
+présentée ici.
+
+\section{Diagramme de cas d'utilisation}
+La figure~\ref{fig:uc} regroupe les cas d'utilisation par packages
+(découverte publique, identité, adhésion, événements, vie membre, bureau,
+administration). Les relations \texttt{<<include>>} et \texttt{<<extend>>}
+reflètent la logique réelle (ex.~inscription événement inclut la connexion~;
+approbation de tâche étend l'ajout de points).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{figures/use_case_diagram.png}
+\caption{Diagramme de cas d'utilisation de Tafsula}
+\label{fig:uc}
+\end{figure}
+
+\section{Diagrammes de classes}
+Pour la lisibilité, le modèle de domaine est découpé en trois vues.
+
+\subsection{Domaine cœur — identité et clubs}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.65\textheight,keepaspectratio]{figures/class_diagram_core.png}
+\caption{Diagramme de classes — identité et organisations}
+\label{fig:class-core}
+\end{figure}
+
+\subsection{Module événements}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.65\textheight,keepaspectratio]{figures/class_diagram_events.png}
+\caption{Diagramme de classes — module événements}
+\label{fig:class-events}
+\end{figure}
+
+\subsection{Équipes, tâches et vie du club}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.65\textheight,keepaspectratio]{figures/class_diagram_teams.png}
+\caption{Diagramme de classes — équipes, tâches et club life}
+\label{fig:class-teams}
+\end{figure}
+
+\section{Diagrammes de séquence}
+Trois flux critiques ont été retenus.
+
+\subsection{Authentification et accès au tableau de bord}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{figures/sequence_login.png}
+\caption{Séquence — connexion et redirection selon le rôle}
+\label{fig:seq-login}
+\end{figure}
+
+\subsection{Adhésion à un club et validation bureau}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{figures/sequence_join_club.png}
+\caption{Séquence — demande d'adhésion et décision HR}
+\label{fig:seq-join}
+\end{figure}
+
+\subsection{Inscription à un événement public}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{figures/sequence_event_register.png}
+\caption{Séquence — inscription événement (visibilité, e-mail, notification)}
+\label{fig:seq-event}
+\end{figure}
+
+% =============================================================================
+\chapter{Architecture technique}
+\label{ch:architecture}
+
+\section{Vue d'ensemble}
+Tafsula est un monolithe web~:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Présentation~:} pages React (App Router), tableaux de bord
+        \texttt{/dashboard/\{admin,hr,member\}}.
+  \item \textbf{Application~:} Route Handlers \texttt{app/api/**} et
+        bibliothèques \texttt{lib/} (auth, membership, credits, email,
+        notifications).
+  \item \textbf{Persistance~:} Prisma ORM sur PostgreSQL.
+  \item \textbf{Auth~:} NextAuth (Credentials + JWT), garde d'accès dans
+        \texttt{middleware.ts}.
+\end{itemize}
+
+\section{Modèle multi-tenant}
+Chaque entité métier majeure (événement, équipe, proposition, crédit, etc.)
+est rattachée à une \texttt{organization}. Les droits s'appuient sur
+\texttt{user.role} et l'organisation active.
+
+\section{Stack}
+\begin{table}[H]
+\centering
+\caption{Technologies principales}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Couche} & \textbf{Choix} \\
+\midrule
+Framework & Next.js 15 (App Router), TypeScript \\
+UI & React 18, Tailwind CSS, Framer Motion \\
+Auth & NextAuth 4 (JWT), bcryptjs \\
+ORM / BDD & Prisma 6, PostgreSQL \\
+E-mail & nodemailer (SMTP optionnel) \\
+Hébergement cible & Vercel + Postgres hébergé (ex. Supabase) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =============================================================================
+\chapter{Réalisation et résultats}
+\label{ch:realisation}
+
+\section{Organisation du code}
+\begin{itemize}[leftmargin=1.5em]
+  \item \texttt{app/} — pages et API~;
+  \item \texttt{components/} — UI (layouts HR/membre/admin, marque)~;
+  \item \texttt{lib/} — logique métier partagée~;
+  \item \texttt{prisma/schema.prisma} — modèle de données.
+\end{itemize}
+
+\section{Fonctionnalités livrées (synthèse)}
+\begin{itemize}[leftmargin=1.5em]
+  \item Parcours public (accueil multilingue, clubs, événements).
+  \item Inscription événement pour utilisateur sans club (événements PUBLIC).
+  \item Recrutement Google Forms--like, invitations, pause/retrait membre, points.
+  \item Équipes~: ajout/retrait membres, tâches, désassignation individuelle.
+  \item Admin~: demandes de clubs, attribution de rôles, listes utilisateurs/événements.
+\end{itemize}
+
+\section{Difficultés rencontrées}
+\begin{itemize}[leftmargin=1.5em]
+  \item Cohérence multi-organisation (contexte actif vs appartenances multiples).
+  \item Règles de visibilité des événements et messages d'erreur compréhensibles.
+  \item Alignement UX bureau / membre (vocabulaire, états «~en attente~», «~en pause~»).
+\end{itemize}
+
+\section{Perspectives techniques}
+Tests E2E automatisés, renforcement des contrôles d'autorisation côté API,
+et éventuelle application mobile s'appuyant sur les routes \texttt{/api/mobile/*}.
+
+% =============================================================================
+\chapter{Conclusion et perspectives}
+\label{ch:conclusion}
+Ce projet a permis de concevoir et de réaliser une plateforme complète de
+gestion de clubs, ancrée dans un besoin réel de structuration de la vie
+associative. La démarche UML présentée ici est \emph{rétro-ingénierée} depuis
+le code, ce qui garantit la fidélité des diagrammes au système soutenu.
+
+Les perspectives incluent l'enrichissement des analytics bureau, l'amélioration
+des notifications, et l'ouverture à davantage d'associations partenaires.
+
+% =============================================================================
+\begin{thebibliography}{9}
+\bibitem{nextjs}
+Next.js Documentation. Vercel. \url{https://nextjs.org/docs}
+
+\bibitem{prisma}
+Prisma Documentation. \url{https://www.prisma.io/docs}
+
+\bibitem{nextauth}
+NextAuth.js Documentation. \url{https://next-auth.js.org}
+
+\bibitem{uml}
+Object Management Group. \emph{OMG Unified Modeling Language (OMG UML)}.
+
+\bibitem{plantuml}
+PlantUML. \url{https://plantuml.com}
+\end{thebibliography}
+
+% =============================================================================
+\appendix
+\chapter{Guide de reproduction des diagrammes}
+Les sources PlantUML se trouvent dans le dépôt~:
+\texttt{docs/uml/*.puml}. Génération des PNG~:
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true]
+java -jar plantuml.jar -tpng -o figures docs/uml/*.puml
+\end{lstlisting}
+
+\chapter{Glossaire}
+\begin{description}[leftmargin=1.5em]
+  \item[HR / Bureau] rôle gestionnaire d'une organisation.
+  \item[Organization] club / association (tenant).
+  \item[Membership] lien utilisateur--organisation (statut, réponses formulaire).
+  \item[TeamTaskAssignment] affectation d'une tâche d'équipe à un membre.
+\end{description}
+
+\end{document}

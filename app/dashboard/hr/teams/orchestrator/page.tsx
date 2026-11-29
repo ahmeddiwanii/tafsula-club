@@ -182,7 +182,7 @@ export default function TeamBoardPage() {
             onClick={() => setMobileTab("people")}
             className={`h-10 flex-1 rounded-xl border text-sm font-semibold ${
               mobileTab === "people"
-                ? "border-[#203b36] bg-[#203b36] text-white"
+                ? "hr-on-dark border-[#203b36] bg-[#203b36] text-white"
                 : "border-[#deddd3] bg-white text-[#53635a]"
             }`}
           >
@@ -193,7 +193,7 @@ export default function TeamBoardPage() {
             onClick={() => setMobileTab("teams")}
             className={`h-10 flex-1 rounded-xl border text-sm font-semibold ${
               mobileTab === "teams"
-                ? "border-[#203b36] bg-[#203b36] text-white"
+                ? "hr-on-dark border-[#203b36] bg-[#203b36] text-white"
                 : "border-[#deddd3] bg-white text-[#53635a]"
             }`}
           >
@@ -296,7 +296,7 @@ function PeopleCard({
       className={`rounded-xl border border-[#eeebe3] bg-[#fbfaf7] p-3 ${isAssigned ? "opacity-70" : ""}`}
     >
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#203b36] text-xs font-bold text-white">
+        <div className="hr-on-dark flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#203b36] text-xs font-bold text-white">
           {initials}
         </div>
         <div className="min-w-0 flex-1">

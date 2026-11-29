@@ -172,6 +172,30 @@ export default function EventCommandDeck() {
     }
   }
 
+  const handleApproveRegistration = async (reg: Registration) => {
+    setProcessing(true)
+    try {
+      const res = await fetch(`/api/events/${id}/registrations/${reg.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "APPROVED" }),
+      })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        throw new Error(data.error || "Approve failed")
+      }
+      toast.success(`${reg.user.name} approved for the event.`)
+      if (event?.teams?.length) {
+        setShowAssignModal(reg)
+      }
+      await fetchEventData()
+    } catch (e: any) {
+      toast.error(e?.message || "Could not approve registration")
+    } finally {
+      setProcessing(false)
+    }
+  }
+
   const handleAssignToTeam = async (reg: Registration, teamId: string) => {
     setProcessing(true)
     try {
@@ -185,6 +209,8 @@ export default function EventCommandDeck() {
         toast.success(`${reg.user.name} added to the team.`)
         setShowAssignModal(null)
         fetchEventData()
+      } else {
+        toast.error("Could not add to team")
       }
     } catch (e) {
       toast.error("Could not add to team")
@@ -196,7 +222,7 @@ export default function EventCommandDeck() {
   if (loading) return (
     <HRLayout orgName="Synchronizing...">
       <div className="flex items-center justify-center h-[60vh]">
-        <div className="w-16 h-16 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin" />
+        <div className="w-16 h-16 border-4 border-tile/20 border-t-tile rounded-full animate-spin" />
       </div>
     </HRLayout>
   )
@@ -204,7 +230,7 @@ export default function EventCommandDeck() {
   if (!event) return null
 
   const statusColors: any = {
-    UPCOMING: "text-blue-400 bg-blue-500/10 border-blue-500/20",
+    UPCOMING: "text-[#9fd4cf] bg-tile/10 border-tile/20",
     ONGOING: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20 animate-pulse",
     COMPLETED: "text-white/40 bg-white/5 border-white/10",
     CANCELLED: "text-red-400 bg-red-500/10 border-red-500/20"
@@ -254,9 +280,23 @@ export default function EventCommandDeck() {
                     )}
                   </AnimatePresence>
                </div>
+               <Button
+                 variant="ghost"
+                 onClick={() => router.push(`/dashboard/hr/events/${id}/qr`)}
+                 className="h-11 px-5 rounded-xl border border-white/10 text-white/60 hover:text-white text-[10px] font-black uppercase tracking-widest"
+               >
+                  QR check-in
+               </Button>
+               <Button
+                 variant="ghost"
+                 onClick={() => router.push(`/dashboard/hr/events/${id}/attendance`)}
+                 className="h-11 px-5 rounded-xl border border-white/10 text-white/60 hover:text-white text-[10px] font-black uppercase tracking-widest"
+               >
+                  Attendance
+               </Button>
                <Button 
                  onClick={() => router.push(`/dashboard/hr/events/${id}/edit`)}
-                 className="h-11 px-8 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-black uppercase tracking-widest text-[10px] shadow-xl shadow-blue-600/20 transition-all border border-blue-500/50"
+                 className="hr-on-dark h-11 px-8 bg-pomegranate hover:bg-pomegranate/90 text-white rounded-xl font-black uppercase tracking-widest text-[10px] shadow-xl shadow-pomegranate/20 transition-all border border-tile/50"
                >
                   <Edit className="w-4 h-4 mr-2" /> Modify Blueprint
                </Button>
@@ -265,13 +305,13 @@ export default function EventCommandDeck() {
 
         {/* Tactical Mission Header */}
         <div className="bg-white/[0.02] border border-white/[0.08] rounded-[3rem] p-12 mb-12 relative overflow-hidden backdrop-blur-3xl shadow-2xl">
-           <div className="absolute top-0 right-0 w-[40%] h-full bg-gradient-to-l from-blue-600/10 to-transparent" />
-           <div className="absolute -top-24 -left-24 w-64 h-64 bg-blue-500/10 rounded-full blur-[100px]" />
+           <div className="absolute top-0 right-0 w-[40%] h-full bg-gradient-to-l from-tile/10 to-transparent" />
+           <div className="absolute -top-24 -left-24 w-64 h-64 bg-tile/10 rounded-full blur-[100px]" />
            
            <div className="flex flex-col md:flex-row items-center md:items-start gap-12 relative z-10">
-              <div className="w-40 h-40 rounded-[2.5rem] bg-gradient-to-br from-blue-600/20 to-blue-900/40 border border-blue-500/30 flex items-center justify-center p-8 backdrop-blur-xl shadow-inner relative group">
-                 <div className="absolute inset-0 bg-blue-500/20 opacity-0 group-hover:opacity-100 transition-opacity rounded-[2.5rem] blur-xl" />
-                 <Calendar className="w-full h-full text-blue-400 relative z-10" />
+              <div className="w-40 h-40 rounded-[2.5rem] bg-gradient-to-br from-tile/20 to-tile/40 border border-tile/30 flex items-center justify-center p-8 backdrop-blur-xl shadow-inner relative group">
+                 <div className="absolute inset-0 bg-tile/20 opacity-0 group-hover:opacity-100 transition-opacity rounded-[2.5rem] blur-xl" />
+                 <Calendar className="w-full h-full text-[#9fd4cf] relative z-10" />
               </div>
               
               <div className="flex-1 text-center md:text-left">
@@ -279,23 +319,23 @@ export default function EventCommandDeck() {
                     <Badge className="bg-white/5 text-white/40 border border-white/10 py-1.5 px-3 rounded-lg uppercase font-black tracking-[0.2em] text-[9px]">
                        EVT-{event.id.slice(-4).toUpperCase()}
                     </Badge>
-                    <span className="text-[10px] text-blue-400 font-black uppercase tracking-[0.4em] ml-1 flex items-center gap-2">
-                       <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" /> Event hub
+                    <span className="text-[10px] text-[#9fd4cf] font-semibold tracking-wide ml-1 flex items-center gap-2">
+                       <span className="w-1.5 h-1.5 rounded-full bg-pomegranate animate-pulse" /> Event hub
                     </span>
                  </div>
-                 <h1 className="text-6xl md:text-8xl font-black text-white tracking-tighter mb-8 max-w-4xl leading-[0.9]" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                 <h1 className="text-6xl md:text-8xl font-black text-white tracking-tighter mb-8 max-w-4xl leading-[0.9]" style={{ fontFamily: "Fraunces, serif" }}>
                     {event.title.toUpperCase()}
                  </h1>
                  <div className="flex flex-wrap justify-center md:justify-start gap-10 items-center border-t border-white/5 pt-10 mt-2">
                     <div className="flex items-center gap-3">
-                       <MapPin className="w-5 h-5 text-blue-500" />
+                       <MapPin className="w-5 h-5 text-[#7ec4be]" />
                        <div>
                           <p className="text-[9px] font-black text-white/20 uppercase tracking-widest">Sector</p>
                           <p className="text-sm font-black text-white uppercase tracking-tight">{event.location || "UNDEFINED"}</p>
                        </div>
                     </div>
                     <div className="flex items-center gap-3">
-                       <Clock className="w-5 h-5 text-blue-500" />
+                       <Clock className="w-5 h-5 text-[#7ec4be]" />
                        <div>
                           <p className="text-[9px] font-black text-white/20 uppercase tracking-widest">Timeline</p>
                           <p className="text-sm font-black text-white uppercase tracking-tight">
@@ -323,7 +363,7 @@ export default function EventCommandDeck() {
               <section className="space-y-6">
                  <div className="flex items-center gap-3 ml-2">
                     <Radio className="w-5 h-5 text-emerald-400" />
-                    <h3 className="text-2xl font-black text-white tracking-tighter uppercase" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Join requests</h3>
+                    <h3 className="text-2xl font-black text-white tracking-tighter" style={{ fontFamily: "Fraunces, serif" }}>Join requests</h3>
                  </div>
 
                  <div className="space-y-4">
@@ -344,18 +384,32 @@ export default function EventCommandDeck() {
                                        <Badge className="bg-amber-500/10 text-amber-400 border-none text-[8px] font-black tracking-widest uppercase">Pending</Badge>
                                     )}
                                     {reg.preferredTeamId && (
-                                       <Badge className="bg-blue-500/10 text-blue-400 border-none text-[8px] font-black tracking-widest uppercase">Preferred team</Badge>
+                                       <Badge className="bg-tile/10 text-[#9fd4cf] border-none text-[8px] font-black tracking-widest uppercase">Preferred team</Badge>
                                     )}
                                  </div>
                                  <p className="text-[9px] text-white/20 font-bold uppercase tracking-widest mt-1">Signal Detected @ {format(new Date(reg.appliedAt), "HH:mm")}</p>
                               </div>
                            </div>
-                           <Button 
-                             onClick={() => setShowAssignModal(reg)}
-                             className="h-9 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[9px] font-black uppercase tracking-widest transition-all"
-                           >
-                              <UserCheck className="w-3.5 h-3.5 mr-2" /> Approve
-                           </Button>
+                           <div className="flex items-center gap-2">
+                             {reg.status === "REGISTERED" && (
+                               <Button
+                                 onClick={() => handleApproveRegistration(reg)}
+                                 disabled={processing}
+                                 className="h-9 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[9px] font-black uppercase tracking-widest transition-all"
+                               >
+                                 <UserCheck className="w-3.5 h-3.5 mr-2" /> Approve
+                               </Button>
+                             )}
+                             {reg.status === "APPROVED" && event.teams.length > 0 && (
+                               <Button
+                                 onClick={() => setShowAssignModal(reg)}
+                                 variant="outline"
+                                 className="h-9 px-4 rounded-lg border-white/15 bg-white/5 text-white/70 hover:text-white text-[9px] font-black uppercase tracking-widest"
+                               >
+                                 Assign team
+                               </Button>
+                             )}
+                           </div>
                         </Card>
                       ))
                     ) : (
@@ -371,8 +425,8 @@ export default function EventCommandDeck() {
               <section className="space-y-6">
                  <div className="flex items-center justify-between ml-2">
                     <div className="flex items-center gap-3">
-                       <Shield className="w-5 h-5 text-blue-400" />
-                       <h3 className="text-2xl font-black text-white tracking-tighter uppercase" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Event leads</h3>
+                       <Shield className="w-5 h-5 text-[#9fd4cf]" />
+                       <h3 className="text-2xl font-black text-white tracking-tighter" style={{ fontFamily: "Fraunces, serif" }}>Event leads</h3>
                     </div>
                     <Button 
                        variant="ghost" 
@@ -387,14 +441,14 @@ export default function EventCommandDeck() {
                     {event.directors.length > 0 ? (
                       event.directors.map((director) => (
                         <Card key={director.id} className="p-6 rounded-[2rem] border border-white/[0.08] bg-white/[0.02] flex items-center justify-between group overflow-hidden relative">
-                           <div className="absolute top-0 right-0 w-24 h-24 bg-blue-600/5 rounded-full -mr-12 -mt-12 transition-all group-hover:scale-150" />
+                           <div className="absolute top-0 right-0 w-24 h-24 bg-tile/5 rounded-full -mr-12 -mt-12 transition-all group-hover:scale-150" />
                            <div className="flex items-center gap-5 relative z-10">
-                              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center text-white font-black text-xl shadow-xl shadow-blue-600/20">
+                              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-tile to-tile/80 flex items-center justify-center text-white font-black text-xl shadow-xl shadow-pomegranate/20">
                                  {director.user.name[0]}
                               </div>
                               <div>
-                                 <p className="text-lg font-black text-white leading-tight uppercase tracking-tighter" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>{director.user.name}</p>
-                                 <p className="text-[10px] text-blue-400 font-black uppercase tracking-[0.2em] mt-1">Super Director</p>
+                                 <p className="text-lg font-black text-white leading-tight uppercase tracking-tighter" style={{ fontFamily: "Fraunces, serif" }}>{director.user.name}</p>
+                                 <p className="text-[10px] text-[#9fd4cf] font-semibold mt-1">Super director</p>
                               </div>
                            </div>
                            <button 
@@ -417,8 +471,8 @@ export default function EventCommandDeck() {
               {/* Teams */}
               <section className="space-y-6">
                  <div className="flex items-center gap-3 ml-2">
-                    <LayoutGrid className="w-5 h-5 text-blue-400" />
-                    <h3 className="text-2xl font-black text-white tracking-tighter uppercase" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Teams</h3>
+                    <LayoutGrid className="w-5 h-5 text-[#9fd4cf]" />
+                    <h3 className="text-2xl font-black text-white tracking-tighter" style={{ fontFamily: "Fraunces, serif" }}>Teams</h3>
                  </div>
 
                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -427,24 +481,24 @@ export default function EventCommandDeck() {
                         <Card 
                           key={team.id} 
                           onClick={() => router.push(`/dashboard/hr/teams/${team.id}/edit`)}
-                          className="p-8 rounded-[2.5rem] border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.04] hover:border-blue-500/30 transition-all group cursor-pointer"
+                          className="p-8 rounded-[2.5rem] border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.04] hover:border-tile/30 transition-all group cursor-pointer"
                         >
                            <div className="flex items-start justify-between mb-8">
-                              <div className="w-16 h-16 rounded-2xl bg-blue-600/10 flex items-center justify-center text-blue-400 group-hover:bg-blue-600 group-hover:text-white transition-all shadow-inner">
+                              <div className="w-16 h-16 rounded-2xl bg-tile/10 flex items-center justify-center text-[#9fd4cf] group-hover:bg-pomegranate/90 group-hover:text-white transition-all shadow-inner">
                                  <Users className="w-8 h-8" />
                               </div>
                               <Badge className="bg-white/5 text-white/40 border-none px-3 py-1 text-[9px] font-black uppercase tracking-widest">Active team</Badge>
                            </div>
-                           <h4 className="text-2xl font-black text-white mb-2 uppercase tracking-tighter" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>{team.name}</h4>
+                           <h4 className="text-2xl font-black text-white mb-2 uppercase tracking-tighter" style={{ fontFamily: "Fraunces, serif" }}>{team.name}</h4>
                            <p className="text-xs text-white/30 font-medium mb-8 leading-relaxed italic">"{team.purpose || "No team description yet."}"</p>
                            
                            <div className="flex items-center border-t border-white/5 pt-6 gap-6">
                               <div className="flex items-center gap-2">
-                                 <Users className="w-3.5 h-3.5 text-blue-500/40" />
+                                 <Users className="w-3.5 h-3.5 text-[#7ec4be]/40" />
                                  <span className="text-[10px] font-black text-white/60 tracking-widest uppercase">{team._count.members} ASSETS</span>
                               </div>
                               <div className="flex items-center gap-2">
-                                 <Target className="w-3.5 h-3.5 text-blue-500/40" />
+                                 <Target className="w-3.5 h-3.5 text-[#7ec4be]/40" />
                                  <span className="text-[10px] font-black text-white/60 tracking-widest uppercase">{team._count.tasks} MISSIONS</span>
                               </div>
                            </div>
@@ -457,7 +511,7 @@ export default function EventCommandDeck() {
                          <Button 
                            variant="link" 
                            onClick={() => router.push("/dashboard/hr/teams")}
-                           className="mt-4 text-blue-500 font-bold uppercase text-[10px] tracking-widest hover:text-blue-400"
+                           className="mt-4 text-[#7ec4be] font-bold uppercase text-[10px] tracking-widest hover:text-[#9fd4cf]"
                          >
                             Set up teams <ChevronRight className="w-3 h-3 ml-1" />
                          </Button>
@@ -493,7 +547,7 @@ export default function EventCommandDeck() {
                     <div className="space-y-6 pt-10 border-t border-white/5">
                        <div className="flex items-center justify-between">
                           <p className="text-[10px] font-black text-white/20 uppercase tracking-widest">Type</p>
-                          <p className="text-xs font-black text-blue-400 uppercase tracking-tighter">{event.type}</p>
+                          <p className="text-xs font-black text-[#9fd4cf] uppercase tracking-tighter">{event.type}</p>
                        </div>
                        <div className="flex items-center justify-between">
                           <p className="text-[10px] font-black text-white/20 uppercase tracking-widest">Format</p>
@@ -505,9 +559,9 @@ export default function EventCommandDeck() {
                        </div>
                     </div>
 
-                    <div className="bg-blue-600/10 border border-blue-500/20 p-6 rounded-3xl space-y-4">
+                    <div className="bg-tile/10 border border-tile/20 p-6 rounded-3xl space-y-4">
                        <div className="flex items-center gap-4">
-                          <div className="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center text-blue-400">
+                          <div className="w-10 h-10 rounded-xl bg-tile/20 flex items-center justify-center text-[#9fd4cf]">
                              <Target className="w-5 h-5" />
                           </div>
                           <div>
@@ -521,7 +575,7 @@ export default function EventCommandDeck() {
                  <div className="p-8 bg-gradient-to-br from-emerald-600/10 to-transparent border border-emerald-500/20 rounded-[2.5rem]">
                     <div className="flex items-center gap-3 mb-6">
                        <Zap className="w-5 h-5 text-emerald-400" />
-                       <h4 className="text-xs font-black text-white uppercase tracking-widest" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Tips</h4>
+                       <h4 className="text-xs font-black text-white uppercase tracking-widest" style={{ fontFamily: "Fraunces, serif" }}>Tips</h4>
                     </div>
                     <div className="space-y-4">
                         <div className="flex items-end justify-between">
@@ -560,24 +614,37 @@ export default function EventCommandDeck() {
                exit={{ opacity: 0, scale: 0.9, y: 20 }}
                className="relative w-full max-w-lg bg-[#0a0a10] border border-white/10 rounded-[2.5rem] shadow-2xl p-10"
             >
-               <h3 className="text-2xl font-black mb-2 uppercase italic tracking-tighter">Deployment</h3>
-               <p className="text-white/40 text-[10px] font-black uppercase tracking-widest mb-8">Select target squad for {showAssignModal.user.name}</p>
+               <h3 className="text-2xl font-black mb-2 uppercase italic tracking-tighter">Assign team</h3>
+               <p className="text-white/40 text-[10px] font-black uppercase tracking-widest mb-8">
+                 Optional — pick a team for {showAssignModal.user.name}, or skip
+               </p>
                
                <div className="space-y-3">
-                  {event.teams.map(team => (
-                    <button
-                      key={team.id}
-                      onClick={() => handleAssignToTeam(showAssignModal, team.id)}
-                      disabled={processing}
-                      className="w-full p-6 text-left rounded-2xl bg-white/[0.02] border border-white/5 hover:border-blue-500/40 hover:bg-blue-500/10 transition-all group flex items-center justify-between"
-                    >
-                       <div>
-                          <p className="font-black text-lg uppercase tracking-tighter group-hover:text-blue-400 transition-colors">{team.name}</p>
-                          <p className="text-[9px] text-white/20 font-black uppercase tracking-widest mt-1">{team._count.members} people active</p>
-                       </div>
-                       <ChevronRight className="w-5 h-5 text-white/10 group-hover:text-blue-500 transition-all" />
-                    </button>
-                  ))}
+                  {event.teams.length === 0 ? (
+                    <p className="text-sm text-white/40">No teams on this event yet.</p>
+                  ) : (
+                    event.teams.map(team => (
+                      <button
+                        key={team.id}
+                        onClick={() => handleAssignToTeam(showAssignModal, team.id)}
+                        disabled={processing}
+                        className="w-full p-6 text-left rounded-2xl bg-white/[0.02] border border-white/5 hover:border-tile/40 hover:bg-tile/10 transition-all group flex items-center justify-between"
+                      >
+                         <div>
+                            <p className="font-black text-lg uppercase tracking-tighter group-hover:text-[#9fd4cf] transition-colors">{team.name}</p>
+                            <p className="text-[9px] text-white/20 font-black uppercase tracking-widest mt-1">{team._count.members} people active</p>
+                         </div>
+                         <ChevronRight className="w-5 h-5 text-white/10 group-hover:text-[#7ec4be] transition-all" />
+                      </button>
+                    ))
+                  )}
+                  <Button
+                    variant="ghost"
+                    onClick={() => setShowAssignModal(null)}
+                    className="w-full mt-2 text-white/40 hover:text-white text-[10px] font-black uppercase tracking-widest"
+                  >
+                    Skip for now
+                  </Button>
                </div>
             </motion.div>
           </div>
@@ -601,15 +668,15 @@ export default function EventCommandDeck() {
                exit={{ opacity: 0, scale: 0.9, y: 20 }}
                className="relative w-full max-w-lg bg-[#0a0a10] border border-white/10 rounded-[2.5rem] shadow-2xl p-10 overflow-hidden"
             >
-               <div className="absolute top-0 left-0 w-full h-1.5 bg-blue-600" />
+               <div className="absolute top-0 left-0 w-full h-1.5 bg-pomegranate" />
                <div className="flex items-center justify-between mb-10">
                   <div className="flex items-center gap-4">
-                     <div className="w-16 h-16 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
-                        <Shield className="w-8 h-8 text-blue-500" />
+                     <div className="w-16 h-16 rounded-2xl bg-tile/10 border border-tile/20 flex items-center justify-center">
+                        <Shield className="w-8 h-8 text-[#7ec4be]" />
                      </div>
                      <div>
-                        <h3 className="text-2xl font-black text-white leading-tight uppercase tracking-tighter" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Command Delegation</h3>
-                        <p className="text-blue-400 text-[10px] font-black uppercase tracking-widest mt-1">Appoint Super Director</p>
+                        <h3 className="text-2xl font-black text-white leading-tight tracking-tighter" style={{ fontFamily: "Fraunces, serif" }}>Command delegation</h3>
+                        <p className="text-[#9fd4cf] text-[10px] font-medium mt-1">Appoint super director</p>
                      </div>
                   </div>
                   <button onClick={() => setShowDirectorModal(false)} className="text-white/20 hover:text-white transition-colors">
@@ -624,7 +691,7 @@ export default function EventCommandDeck() {
                       <div 
                         key={user.id}
                         className={`p-4 rounded-2xl border transition-all flex items-center justify-between ${
-                          isAdded ? 'bg-blue-600/10 border-blue-500/30' : 'bg-white/[0.02] border-white/5 hover:border-white/10'
+                          isAdded ? 'bg-tile/10 border-tile/30' : 'bg-white/[0.02] border-white/5 hover:border-white/10'
                         }`}
                       >
                          <div className="flex items-center gap-4">
@@ -641,7 +708,7 @@ export default function EventCommandDeck() {
                            variant={isAdded ? "ghost" : "outline"}
                            onClick={() => handleToggleDirector(user.id)}
                            className={`h-9 px-4 rounded-lg font-black uppercase text-[9px] tracking-widest ${
-                             isAdded ? 'text-red-400 hover:text-red-500 hover:bg-red-500/10' : 'bg-blue-600 text-white hover:bg-blue-700'
+                             isAdded ? 'text-red-400 hover:text-red-500 hover:bg-red-500/10' : 'hr-on-dark bg-pomegranate text-white hover:bg-pomegranate/90'
                            }`}
                          >
                             {isAdded ? "Recall" : "Appoint"}

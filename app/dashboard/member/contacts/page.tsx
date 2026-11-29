@@ -31,15 +31,11 @@ export default function MemberContactsPage() {
     const fetchContacts = async () => {
         try {
             setLoading(true)
-            // Fetch only contacts added by the current user
-            const res = await fetch(`/api/contacts?search=${search}`)
+            // API returns: own private contacts + club contacts shared with all members
+            const res = await fetch(`/api/contacts?search=${encodeURIComponent(search)}`)
             if (res.ok) {
                 const data = await res.json()
-                // Filter to only show contacts added by the current user
-                const myContacts = (data.contacts || []).filter(
-                    (c: any) => c.addedBy?.id === session?.user?.id
-                )
-                setContacts(myContacts)
+                setContacts(data.contacts || [])
             }
         } catch { } finally { setLoading(false) }
     }
@@ -172,9 +168,14 @@ export default function MemberContactsPage() {
                                                         <h4 className="font-bold text-white text-base truncate pr-2" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
                                                             {contact.name}
                                                         </h4>
-                                                        {contact.isGeneral && (
-                                                            <Badge className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[9px] uppercase font-black tracking-widest w-max mt-1">
-                                                                Shared list
+                                                        {contact.addedBy?.id !== session?.user?.id && (
+                                                            <Badge className="bg-sky-500/15 text-sky-300 border-sky-400/20 text-[9px] uppercase tracking-widest">
+                                                                Shared
+                                                            </Badge>
+                                                        )}
+                                                        {contact.visibility === "MEMBERS" && contact.addedBy?.id === session?.user?.id && (
+                                                            <Badge className="bg-emerald-500/15 text-emerald-300 border-emerald-400/20 text-[9px] uppercase tracking-widest">
+                                                                Club shared
                                                             </Badge>
                                                         )}
                                                     </div>
@@ -215,12 +216,20 @@ export default function MemberContactsPage() {
                                         </div>
 
                                         <div className="flex flex-col sm:flex-row gap-2 mt-4 pt-4 border-t border-white/5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                                            <Button variant="ghost" size="sm" className="flex-1 h-10 sm:h-8 bg-blue-500/10 text-blue-400 hover:text-blue-300 hover:bg-blue-500/20 text-[10px] font-black uppercase tracking-widest" onClick={() => startEdit(contact)}>
-                                                <Edit className="w-3 h-3 mr-1.5" /> Edit
-                                            </Button>
-                                            <Button variant="ghost" size="sm" className="flex-1 h-10 sm:h-8 bg-red-500/10 text-red-400 hover:text-red-300 hover:bg-red-500/20 text-[10px] font-black uppercase tracking-widest" onClick={() => setDeleteConfirm(contact.id)}>
-                                                <Trash2 className="w-3 h-3 mr-1.5" /> Delete
-                                            </Button>
+                                            {contact.addedBy?.id === session?.user?.id ? (
+                                                <>
+                                                    <Button variant="ghost" size="sm" className="flex-1 h-10 sm:h-8 bg-blue-500/10 text-blue-400 hover:text-blue-300 hover:bg-blue-500/20 text-[10px] font-black uppercase tracking-widest" onClick={() => startEdit(contact)}>
+                                                        <Edit className="w-3 h-3 mr-1.5" /> Edit
+                                                    </Button>
+                                                    <Button variant="ghost" size="sm" className="flex-1 h-10 sm:h-8 bg-red-500/10 text-red-400 hover:text-red-300 hover:bg-red-500/20 text-[10px] font-black uppercase tracking-widest" onClick={() => setDeleteConfirm(contact.id)}>
+                                                        <Trash2 className="w-3 h-3 mr-1.5" /> Delete
+                                                    </Button>
+                                                </>
+                                            ) : (
+                                                <p className="w-full text-center text-[10px] uppercase tracking-widest text-white/35">
+                                                    Shared by {contact.addedBy?.name || "bureau"}
+                                                </p>
+                                            )}
                                         </div>
                                     </motion.div>
                                 ))}
@@ -312,7 +321,7 @@ export default function MemberContactsPage() {
                                     <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4 flex items-center gap-3">
                                         <Users className="w-5 h-5 text-blue-400 flex-shrink-0" />
                                         <p className="text-[10px] text-blue-300/80 uppercase font-bold tracking-widest">
-                                            Note: HR can move this contact to the company list.
+                                            Note: your entries stay private until HR shares them with the club (org-only or all members).
                                         </p>
                                     </div>
                                 </div>

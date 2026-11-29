@@ -224,7 +224,7 @@ export default function MissionIntelligencePage() {
   if (loading) return (
     <HRLayout orgName="Synchronizing...">
       <div className="flex items-center justify-center h-[60vh]">
-        <div className="w-16 h-16 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin" />
+        <div className="w-16 h-16 border-4 border-tile/20 border-t-tile rounded-full animate-spin" />
       </div>
     </HRLayout>
   )
@@ -233,7 +233,7 @@ export default function MissionIntelligencePage() {
     <HRLayout orgName="Task">
       <div className="text-center py-32 bg-white/[0.02] border border-white/[0.08] rounded-[3rem] max-w-2xl mx-auto">
         <AlertCircle className="w-20 h-20 text-white/5 mx-auto mb-6" />
-        <h2 className="text-3xl font-black text-white mb-4 tracking-tighter" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>SIGNAL LOST</h2>
+        <h2 className="text-3xl font-black text-white mb-4 tracking-tighter" style={{ fontFamily: "Fraunces, serif" }}>SIGNAL LOST</h2>
         <p className="text-white/20 mb-10 font-medium italic">The requested objective identifier does not exist in the primary registry.</p>
         <Button onClick={() => router.push("/dashboard/hr/tasks")} className="bg-white/5 border border-white/10 hover:bg-white/10 rounded-xl px-8 h-12 font-black uppercase text-[10px] tracking-widest text-white">Return to Sector Alpha</Button>
       </div>
@@ -265,7 +265,7 @@ export default function MissionIntelligencePage() {
                <Button 
                  onClick={handleUpdate}
                  disabled={saving}
-                 className="h-11 px-8 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-black uppercase tracking-widest text-[10px] shadow-xl shadow-blue-600/20 transition-all border border-blue-500/50"
+                 className="hr-on-dark h-11 px-8 bg-pomegranate hover:bg-pomegranate/90 text-white rounded-xl font-black uppercase tracking-widest text-[10px] shadow-xl shadow-pomegranate/20 transition-all border border-tile/50"
                >
                   {saving ? (
                     <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin mr-2" />
@@ -277,10 +277,10 @@ export default function MissionIntelligencePage() {
 
         {/* Global Objective Banner */}
         <div className="bg-white/[0.02] border border-white/[0.08] rounded-[3rem] p-12 mb-12 relative overflow-hidden backdrop-blur-xl">
-           <div className="absolute top-0 right-0 w-[40%] h-full bg-gradient-to-l from-blue-600/5 to-transparent" />
+           <div className="absolute top-0 right-0 w-[40%] h-full bg-gradient-to-l from-tile/5 to-transparent" />
            
            <div className="flex flex-col md:flex-row items-start gap-10 relative z-10">
-              <div className="w-24 h-24 rounded-[2rem] bg-blue-600/10 border border-blue-500/20 flex items-center justify-center text-blue-500 shadow-2xl shadow-blue-500/10">
+              <div className="w-24 h-24 rounded-[2rem] bg-tile/10 border border-tile/20 flex items-center justify-center text-[#7ec4be] shadow-2xl shadow-tile/10">
                  <Target className="w-12 h-12" />
               </div>
               
@@ -291,12 +291,12 @@ export default function MissionIntelligencePage() {
                     </Badge>
                     <span className="text-[10px] text-white/10 font-bold uppercase tracking-[0.4em]">Task details</span>
                  </div>
-                 <h1 className="text-6xl font-black text-white tracking-tighter mb-4" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                 <h1 className="text-6xl font-black text-white tracking-tighter mb-4" style={{ fontFamily: "Fraunces, serif" }}>
                     {task.title.toUpperCase()}
                  </h1>
                  <div className="flex flex-wrap gap-8 items-center border-t border-white/5 pt-8 mt-4">
                     <div className="flex items-center gap-2">
-                       <Shield className="w-4 h-4 text-blue-400" />
+                       <Shield className="w-4 h-4 text-[#9fd4cf]" />
                        <span className="text-xs font-black text-white tracking-widest uppercase">{task.team.name}</span>
                     </div>
                     <div className="flex items-center gap-2 text-white/20">
@@ -306,7 +306,7 @@ export default function MissionIntelligencePage() {
                        </span>
                     </div>
                     <Badge className={`border-none text-[9px] font-black tracking-widest px-3 py-1 rounded-full ${
-                      task.priority === 'HIGH' || task.priority === 'URGENT' ? 'bg-red-500/10 text-red-500' : 'bg-blue-500/10 text-blue-400'
+                      task.priority === 'HIGH' || task.priority === 'URGENT' ? 'bg-red-500/10 text-red-500' : 'bg-tile/10 text-[#9fd4cf]'
                     }`}>{task.priority}</Badge>
                  </div>
               </div>
@@ -318,10 +318,10 @@ export default function MissionIntelligencePage() {
            <div className="lg:col-span-8 space-y-8">
               <div className="bg-white/[0.02] border border-white/[0.08] rounded-[2.5rem] p-10 backdrop-blur-xl space-y-10">
                  <div className="flex items-center justify-between mb-2">
-                    <h3 className="text-sm font-black text-white/40 uppercase tracking-[0.3em]" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Edit task</h3>
+                    <h3 className="text-sm font-semibold text-white/40 tracking-wide" style={{ fontFamily: "Fraunces, serif" }}>Edit task</h3>
                     <div className="flex items-center gap-2">
-                       <div className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
-                       <span className="text-[10px] font-black text-blue-400 uppercase tracking-widest">Active Editing</span>
+                       <div className="w-1.5 h-1.5 rounded-full bg-tile animate-pulse" />
+                       <span className="text-[10px] font-black text-[#9fd4cf] uppercase tracking-widest">Active Editing</span>
                     </div>
                  </div>
 
@@ -331,7 +331,7 @@ export default function MissionIntelligencePage() {
                        <Input 
                           value={formData.title}
                           onChange={e => setFormData({...formData, title: e.target.value})}
-                          className="h-16 bg-white/[0.03] border-white/[0.08] focus:border-blue-500/50 text-2xl font-black rounded-2xl transition-all"
+                          className="h-16 bg-white/[0.03] border-white/[0.08] focus:border-tile/50 text-2xl font-black rounded-2xl transition-all"
                        />
                     </div>
                     
@@ -340,7 +340,7 @@ export default function MissionIntelligencePage() {
                        <Textarea 
                           value={formData.description}
                           onChange={e => setFormData({...formData, description: e.target.value})}
-                          className="min-h-[220px] bg-white/[0.03] border-white/[0.08] focus:border-blue-500/50 text-base font-medium leading-relaxed rounded-2xl transition-all resize-none p-8"
+                          className="min-h-[220px] bg-white/[0.03] border-white/[0.08] focus:border-tile/50 text-base font-medium leading-relaxed rounded-2xl transition-all resize-none p-8"
                           placeholder="Add clear steps for the team…"
                        />
                     </div>
@@ -352,7 +352,7 @@ export default function MissionIntelligencePage() {
                              <select 
                                value={formData.status}
                                onChange={e => setFormData({...formData, status: e.target.value})}
-                               className="w-full h-16 bg-white/[0.03] border-white/[0.08] rounded-2xl px-6 text-xs font-black uppercase tracking-widest text-white outline-none focus:border-blue-500/50 appearance-none transition-all hover:bg-white/[0.05]"
+                               className="w-full h-16 bg-white/[0.03] border-white/[0.08] rounded-2xl px-6 text-xs font-black uppercase tracking-widest text-white outline-none focus:border-tile/50 appearance-none transition-all hover:bg-white/[0.05]"
                              >
                                 {["PENDING", "ACTIVE", "FINALIZED"].map(s => (
                                   <option key={s} value={s} className="bg-slate-900 border-none py-4">{s.replace('_', ' ')}</option>
@@ -367,7 +367,7 @@ export default function MissionIntelligencePage() {
                              type="date"
                              value={formData.dueDate}
                              onChange={e => setFormData({...formData, dueDate: e.target.value})}
-                             className="h-16 bg-white/[0.03] border-white/[0.08] focus:border-blue-500/50 text-xs font-black uppercase tracking-widest rounded-2xl [color-scheme:dark] px-6 transition-all hover:bg-white/[0.05]"
+                             className="h-16 bg-white/[0.03] border-white/[0.08] focus:border-tile/50 text-xs font-black uppercase tracking-widest rounded-2xl [color-scheme:dark] px-6 transition-all hover:bg-white/[0.05]"
                           />
                        </div>
                     </div>
@@ -378,10 +378,10 @@ export default function MissionIntelligencePage() {
               <div className="space-y-6">
                  <div className="flex items-center justify-between ml-2">
                     <div className="flex items-center gap-4">
-                       <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400">
+                       <div className="p-2.5 rounded-xl bg-tile/10 border border-tile/20 text-[#9fd4cf]">
                           <Users className="w-5 h-5" />
                        </div>
-                       <h3 className="text-2xl font-black text-white tracking-tighter" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>PERSONNEL AUDIT</h3>
+                       <h3 className="text-2xl font-black text-white tracking-tighter" style={{ fontFamily: "Fraunces, serif" }}>PERSONNEL AUDIT</h3>
                     </div>
                     <Badge className="bg-white/5 text-white/20 border-none uppercase text-[9px] font-black tracking-widest">{task.assignments.length} people assigned</Badge>
                  </div>
@@ -426,7 +426,7 @@ export default function MissionIntelligencePage() {
                                   </div>
                                   
                                   {as.memberDocumentUrl && (
-                                     <a href={as.memberDocumentUrl} download={as.memberDocumentName} className="flex items-center gap-2 p-3 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20 w-fit hover:bg-blue-500/20 transition-all">
+                                     <a href={as.memberDocumentUrl} download={as.memberDocumentName} className="flex items-center gap-2 p-3 rounded-xl bg-tile/10 text-[#9fd4cf] border border-tile/20 w-fit hover:bg-tile/20 transition-all">
                                         <Paperclip className="w-3.5 h-3.5" />
                                         <span className="text-[10px] font-black uppercase tracking-widest">{as.memberDocumentName || "Download file"}</span>
                                      </a>
@@ -471,7 +471,7 @@ export default function MissionIntelligencePage() {
                  <div className="p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-400">
                     <MessageSquare className="w-5 h-5" />
                  </div>
-                 <h3 className="text-2xl font-black text-white tracking-tighter" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Messages</h3>
+                 <h3 className="text-2xl font-black text-white tracking-tighter" style={{ fontFamily: "Fraunces, serif" }}>Messages</h3>
               </div>
               <div className="bg-white/[0.02] border border-white/[0.08] backdrop-blur-xl rounded-[2.5rem] p-6 lg:p-8 flex flex-col h-[500px]">
                  <div className="flex-1 overflow-y-auto pr-4 space-y-6 custom-scrollbar">
@@ -481,7 +481,7 @@ export default function MissionIntelligencePage() {
                        comments.map(c => (
                           <div key={c.id} className={`flex ${c.user.role === 'HR' ? 'justify-end' : 'justify-start'}`}>
                              <div className={`max-w-[80%] p-4 rounded-2xl border ${
-                               c.user.role === 'HR' ? 'bg-blue-600/10 border-blue-500/20 text-blue-50 rounded-tr-none' : 'bg-white/5 border-white/10 text-white rounded-tl-none'
+                               c.user.role === 'HR' ? 'bg-tile/10 border-tile/20 text-jasmine rounded-tr-none' : 'bg-white/5 border-white/10 text-white rounded-tl-none'
                              }`}>
                                 <div className="flex items-center gap-2 mb-2">
                                    <span className="text-[10px] font-black uppercase tracking-widest opacity-50">{c.user.name} ({c.user.role})</span>
@@ -500,9 +500,9 @@ export default function MissionIntelligencePage() {
                        onChange={e => setNewComment(e.target.value)}
                        onKeyDown={e => e.key === 'Enter' && handlePostComment()}
                        placeholder="Write a message to the team…"
-                       className="flex-1 bg-white/[0.03] border-white/10 focus:border-blue-500 h-14 rounded-xl px-6 text-sm transition-all"
+                       className="flex-1 bg-white/[0.03] border-white/10 focus:border-tile h-14 rounded-xl px-6 text-sm transition-all"
                     />
-                    <Button onClick={handlePostComment} className="h-14 w-14 bg-blue-600 hover:bg-blue-500 rounded-xl flex items-center justify-center shrink-0 disabled:opacity-50">
+                    <Button onClick={handlePostComment} className="hr-on-dark h-14 w-14 bg-pomegranate text-white hover:bg-tile rounded-xl flex items-center justify-center shrink-0 disabled:opacity-50">
                        <Send className="w-5 h-5 text-white" />
                     </Button>
                  </div>
@@ -522,11 +522,11 @@ export default function MissionIntelligencePage() {
                     <div 
                       key={task.team.id}
                       onClick={() => router.push(`/dashboard/hr/teams/${task.team.id}`)}
-                      className="group p-6 rounded-3xl bg-blue-600/10 border border-blue-500/20 cursor-pointer hover:bg-blue-600/20 transition-all shadow-2xl shadow-blue-500/5"
+                      className="group p-6 rounded-3xl bg-tile/10 border border-tile/20 cursor-pointer hover:bg-pomegranate/90/20 transition-all shadow-2xl shadow-tile/5"
                     >
                        <div className="flex items-center justify-between mb-4">
-                          <p className="text-xl font-black text-white group-hover:text-blue-400 transition-colors uppercase tracking-tighter" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>{task.team.name}</p>
-                          <ChevronRight className="w-4 h-4 text-blue-400 group-hover:translate-x-1 transition-transform" />
+                          <p className="text-xl font-black text-white group-hover:text-[#9fd4cf] transition-colors uppercase tracking-tighter" style={{ fontFamily: "Fraunces, serif" }}>{task.team.name}</p>
+                          <ChevronRight className="w-4 h-4 text-[#9fd4cf] group-hover:translate-x-1 transition-transform" />
                        </div>
                        <p className="text-[10px] text-white/30 font-medium italic line-clamp-2 leading-relaxed">
                           "{task.team.purpose || "No team description yet."}"
@@ -540,7 +540,7 @@ export default function MissionIntelligencePage() {
                        <div className="mb-6">
                            <p className="text-[10px] font-black text-white/20 uppercase tracking-[0.2em] mb-3">Linked file</p>
                            <a href={task.hrDocumentUrl} download={task.hrDocumentName} className="flex items-center gap-3 p-4 rounded-2xl bg-white/[0.02] border border-white/10 hover:bg-white/[0.05] transition-all group/doc">
-                              <div className="p-2 rounded-lg bg-blue-500/20 text-blue-400 group-hover:scale-110 transition-transform">
+                              <div className="p-2 rounded-lg bg-tile/20 text-[#9fd4cf] group-hover:scale-110 transition-transform">
                                  <Paperclip className="w-4 h-4" />
                               </div>
                               <span className="text-xs font-bold text-white truncate max-w-[200px]">{task.hrDocumentName}</span>
@@ -561,7 +561,7 @@ export default function MissionIntelligencePage() {
                     <div className="flex items-center justify-between p-4 bg-white/[0.02] border border-white/5 rounded-2xl">
                        <div>
                           <p className="text-[9px] font-black text-white/10 uppercase tracking-widest mb-1">Points</p>
-                          <p className="text-md font-black text-blue-400">10 Credits</p>
+                          <p className="text-md font-black text-[#9fd4cf]">10 Credits</p>
                        </div>
                        <Zap className="w-5 h-5 text-amber-500/40" />
                     </div>
@@ -571,7 +571,7 @@ export default function MissionIntelligencePage() {
                           <Clock className="w-3 h-3" />
                           <span className="text-[8px] font-black uppercase tracking-widest">Protocol ID: {task.id.toUpperCase()}</span>
                        </div>
-                       <Button variant="link" className="p-0 h-auto text-[8px] font-black text-blue-400 uppercase tracking-widest">
+                       <Button variant="link" className="p-0 h-auto text-[8px] font-black text-[#9fd4cf] uppercase tracking-widest">
                           <ExternalLink className="w-2.5 h-2.5 mr-1" /> View System Log
                        </Button>
                     </div>

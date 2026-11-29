@@ -12,7 +12,8 @@ import { useSession } from "next-auth/react"
 import { useSignOut } from "../hooks/useSignOut"
 import { UserAvatar } from "./user-avatar"
 import Link from "next/link"
-import { LogIn, LayoutDashboard, UserCircle, Settings } from "lucide-react"
+import { usePathname } from "next/navigation"
+import { LogIn, LayoutDashboard, UserCircle, Settings, CalendarDays } from "lucide-react"
 import { UserRole } from "@/types/user"
 
 interface UserNavProps {
@@ -22,6 +23,7 @@ interface UserNavProps {
 export function UserNav({ variant = "light" }: UserNavProps) {
   const { data: session, status } = useSession()
   const { signOut, isSigningOut } = useSignOut()
+  const pathname = usePathname()
 
   if (status === "loading") return null
 
@@ -31,14 +33,19 @@ export function UserNav({ variant = "light" }: UserNavProps) {
       ? "text-white/70 hover:text-white border-white/10 hover:border-white/20 hover:bg-white/10"
       : "text-gray-600 hover:text-gray-900 border-gray-200 hover:border-gray-300 hover:bg-gray-50"
 
+    const callback =
+      pathname && pathname !== "/auth/login" && pathname !== "/auth/register"
+        ? `?callbackUrl=${encodeURIComponent(pathname)}`
+        : ""
+
     return (
-      <Link href="/auth/login">
+      <Link href={`/auth/login${callback}`}>
         <Button
           variant="ghost"
           className={`gap-2 text-sm font-medium px-4 py-2 rounded-xl transition-all border ${loginStyles}`}
         >
           <LogIn className="w-4 h-4" />
-          Login
+          Sign in
         </Button>
       </Link>
     )
@@ -50,13 +57,20 @@ export function UserNav({ variant = "light" }: UserNavProps) {
   const dashboardHref =
     role === UserRole.HR
       ? "/dashboard/hr"
-      :     role === UserRole.SUPERADMIN
+      : role === UserRole.SUPERADMIN
         ? "/dashboard/admin"
         : role === UserRole.MEMBER
           ? "/dashboard/member/home"
-          : "/dashboard"
+          : role === UserRole.REGULAR_USER
+            ? "/events"
+            : "/dashboard"
   const profileHref =
-    role === UserRole.MEMBER ? "/dashboard/member/profile" : "/dashboard/hr/settings"
+    role === UserRole.MEMBER
+      ? "/dashboard/member/profile"
+      : role === UserRole.REGULAR_USER
+        ? "/organizations"
+        : "/dashboard/hr/settings"
+  const isRegularUser = role === UserRole.REGULAR_USER
 
   return (
     <DropdownMenu>
@@ -91,17 +105,21 @@ export function UserNav({ variant = "light" }: UserNavProps) {
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild className="cursor-pointer hover:bg-gray-50 text-gray-700 font-medium py-2 px-4 transition-colors">
           <Link href={dashboardHref} className="flex items-center gap-2">
-            <LayoutDashboard className="w-4 h-4 opacity-60" />
-            Dashboard
+            {isRegularUser ? (
+              <CalendarDays className="w-4 h-4 opacity-60" />
+            ) : (
+              <LayoutDashboard className="w-4 h-4 opacity-60" />
+            )}
+            {isRegularUser ? "Discover events" : "Dashboard"}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild className="cursor-pointer hover:bg-gray-50 text-gray-700 font-medium py-2 px-4 transition-colors">
           <Link href={profileHref} className="flex items-center gap-2">
             <UserCircle className="w-4 h-4 opacity-60" />
-            {role === UserRole.MEMBER ? "My profile" : "Profile & org"}
+            {role === UserRole.MEMBER ? "My profile" : isRegularUser ? "Find a club" : "Profile & org"}
           </Link>
         </DropdownMenuItem>
-        {role !== UserRole.MEMBER && (
+        {role !== UserRole.MEMBER && !isRegularUser && (
           <DropdownMenuItem asChild className="cursor-pointer hover:bg-gray-50 text-gray-700 font-medium py-2 px-4 transition-colors">
             <Link href="/dashboard/hr/settings" className="flex items-center gap-2">
               <Settings className="w-4 h-4 opacity-60" />

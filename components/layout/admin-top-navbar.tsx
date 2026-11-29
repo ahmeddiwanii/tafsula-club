@@ -1,15 +1,15 @@
 "use client"
 
-import React from "react"
-import { motion } from "framer-motion"
-import { useSession } from "next-auth/react"
+import { useSession, signOut } from "next-auth/react"
 import { UserAvatar } from "../user-avatar"
-import { 
-  Menu as MenuIcon, 
-  Bell as BellIcon, 
-  Search as SearchIcon, 
-  Terminal as TerminalIcon 
-} from "lucide-react"
+import { Menu as MenuIcon, LogOut, ChevronDown } from "lucide-react"
+import { LogoWordmark } from "@/components/brand/logo"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 
 interface AdminTopNavProps {
   onMenuAction: () => void
@@ -19,75 +19,56 @@ export function AdminTopNav({ onMenuAction }: AdminTopNavProps) {
   const { data: session } = useSession()
 
   return (
-    <header className="sticky top-0 z-30 w-full border-b-[2.5px] border-soot/10 bg-jasmine/90 backdrop-blur-xl">
-      <div className="max-w-[1600px] mx-auto h-16 px-4 md:px-8 flex items-center justify-between">
-        <div className="flex items-center gap-6">
-          {/* Mobile Menu Toggle */}
-          <button 
+    <header className="sticky top-0 z-30 w-full border-b border-jasmine/10 bg-[#0a0c10]/92 backdrop-blur-xl">
+      <div className="mx-auto flex h-14 max-w-[1600px] items-center justify-between px-4 sm:h-16 md:px-8">
+        <div className="flex min-w-0 items-center gap-3">
+          <button
             onClick={onMenuAction}
-            className="md:hidden p-2 rounded-xl bg-white/[0.03] border border-white/10 text-white/60 hover:text-white transition-all"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-jasmine/10 bg-jasmine/[0.03] text-jasmine/70 md:hidden"
+            type="button"
+            aria-label="Open menu"
           >
-            <MenuIcon className="w-5 h-5" />
+            <MenuIcon className="h-5 w-5" />
           </button>
 
-          {/* Mobile Branding */}
-          <div className="md:hidden flex items-center gap-2">
-            <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-fuchsia-600 rounded-lg flex items-center justify-center">
-              <span className="font-black text-white text-xs">SA</span>
-            </div>
-            <span className="font-black text-sm text-white tracking-tighter uppercase" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-              Super Admin
-            </span>
+          <div className="flex min-w-0 items-center gap-2 md:hidden">
+            <LogoWordmark href={null} compact className="h-8" />
+            <span className="truncate text-xs font-semibold text-jasmine/60">Platform admin</span>
           </div>
 
-          {/* Desktop Search / Breadcrumbs Placeholder */}
-          <div className="hidden md:flex items-center gap-3 px-4 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.05] group focus-within:border-purple-500/30 transition-all">
-            <SearchIcon className="w-3.5 h-3.5 text-white/20 group-focus-within:text-purple-400 transition-colors" />
-            <input 
-              type="text" 
-              placeholder="Search platform..." 
-              className="bg-transparent border-none outline-none text-[11px] font-medium text-white/60 placeholder:text-white/10 w-48 focus:ring-0"
-            />
-            <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-white/[0.05] border border-white/5">
-              <span className="text-[8px] font-black text-white/20 uppercase tracking-widest">⌘K</span>
-            </div>
+          <div className="hidden md:block">
+            <p className="mb-0.5 text-xs text-jasmine/40">Tafsula platform</p>
+            <p className="text-sm font-semibold text-jasmine">Admin overview</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
-          <div className="hidden sm:flex items-center gap-4 pr-4 border-r border-white/5">
-             <div className="flex flex-col items-end">
-                <div className="flex items-center gap-1.5">
-                   <div className="w-1.5 h-1.5 rounded-full bg-purple-500 shadow-[0_0_8px_rgba(168,85,247,0.5)]" />
-                   <span className="text-[10px] font-black text-white/80 uppercase tracking-widest">System Online</span>
-                </div>
-                <span className="text-[8px] font-bold text-white/20 uppercase tracking-tighter">Root Access Active</span>
-             </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button className="relative p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.05] text-white/40 hover:text-white hover:bg-white/[0.05] transition-all group">
-              <BellIcon className="w-4 h-4 group-hover:scale-110 transition-transform" />
-              <span className="absolute top-2 right-2 w-1.5 h-1.5 bg-purple-500 rounded-full border border-[#050508]" />
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              className="flex items-center gap-2 rounded-xl border border-jasmine/10 bg-jasmine/[0.03] py-1.5 pl-1.5 pr-2.5 text-jasmine/80"
+            >
+              <UserAvatar
+                avatarId={(session?.user as { avatarId?: number } | undefined)?.avatarId}
+                name={session?.user?.name}
+                size="sm"
+              />
+              <span className="hidden max-w-[120px] truncate text-sm font-medium sm:inline">
+                {session?.user?.name}
+              </span>
+              <ChevronDown className="hidden h-3.5 w-3.5 sm:block" />
             </button>
-            
-            <button className="p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.05] text-white/40 hover:text-white hover:bg-white/[0.05] transition-all group">
-              <TerminalIcon className="w-4 h-4 group-hover:scale-110 transition-transform" />
-            </button>
-
-            <div className="ml-2 pl-4 border-l border-white/5 hidden xs:flex items-center gap-3">
-               <div className="text-right">
-                  <p className="text-[10px] font-black text-white uppercase tracking-tight" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                    {session?.user?.name}
-                  </p>
-                  <p className="text-[8px] font-bold text-purple-400/60 uppercase tracking-widest">Superadmin</p>
-               </div>
-               <div className="ring-2 ring-purple-500/10 rounded-full p-0.5">
-                  <UserAvatar avatarId={(session?.user as any)?.avatarId} name={session?.user?.name} size="sm" />
-               </div>
-            </div>
-          </div>
-        </div>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-52">
+            <DropdownMenuItem
+              onClick={() => signOut({ callbackUrl: "/auth/login" })}
+              className="flex items-center gap-2 text-rose-600"
+            >
+              <LogOut className="h-4 w-4" />
+              Sign out
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </header>
   )

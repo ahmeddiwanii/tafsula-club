@@ -14,12 +14,10 @@ export function AdminLayout({ children, role }: AdminLayoutProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
 
   return (
-    <div className="min-h-screen bg-jasmine text-soot selection:bg-pomegranate/30">
-      {/* Ambient backgrounds */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-[10%] -left-[10%] w-[40%] h-[40%] bg-purple-600/10 blur-[120px] rounded-full" />
-        <div className="absolute top-[20%] -right-[10%] w-[35%] h-[35%] bg-fuchsia-600/5 blur-[100px] rounded-full" />
-        <div className="absolute -bottom-[10%] left-[20%] w-[30%] h-[30%] bg-pink-600/5 blur-[100px] rounded-full" />
+    <div className="min-h-screen bg-[#07080c] font-sans text-jasmine selection:bg-pomegranate/30">
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="absolute -left-[12%] -top-[12%] h-[42%] w-[42%] rounded-full bg-night/30 blur-[120px]" />
+        <div className="absolute -right-[10%] top-[18%] h-[36%] w-[36%] rounded-full bg-tile/15 blur-[110px]" />
       </div>
 
       <AdminSidebar 

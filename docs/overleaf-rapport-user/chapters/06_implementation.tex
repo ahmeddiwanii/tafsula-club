@@ -1,0 +1,189 @@
+\chapter{Implementation}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+This chapter illustrates the realization of the Tafsula platform's main modules through representative screenshots of the user interface, organized by role (public, member, bureau/HR, platform admin).
+
+\section{Development Environment}
+
+\begin{table}[H]
+\centering
+\caption{Development environment and key npm scripts}
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Tool / Script} & \textbf{Purpose} \\
+\midrule
+\texttt{npm run dev} & Local Next.js development server \\
+\texttt{npm run build} & \texttt{prisma generate \&\& next build} -- production build \\
+\texttt{npm run seed:test} & Seed minimal test accounts \\
+\texttt{npm run seed:demo-rich} & Seed rich demo data for presentation \\
+Prisma Studio & Visual inspection of the PostgreSQL database during development \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Public Pages and Discovery}
+
+The public-facing pages allow any visitor to discover the platform without an account: a landing page, a public club catalog, public event listings, and detail pages for both clubs and events.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/screenshot_landing.png}
+    \caption{Tafsula landing page}
+    \label{fig:screenshot-landing}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/screenshot_public_events.png}
+    \caption{Public events catalog}
+    \label{fig:screenshot-events}
+\end{figure}
+
+\section{Authentication}
+
+Registration and login pages implement the identity flow described in Chapter 4, with a consistent visual identity (brand colors: pomegranate red, jasmine cream, night/tile green).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.60\textwidth]{figures/screenshot_login.png}
+    \caption{Login page}
+    \label{fig:screenshot-login}
+\end{figure}
+
+\section{Bureau (HR) Dashboard}
+
+The HR dashboard gives the club bureau full control over membership, recruitment, teams, tasks, events, and club life.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/screenshot_hr_home.png}
+    \caption{HR dashboard -- overview (KPIs, growth chart, upcoming events)}
+    \label{fig:screenshot-hr-home}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/screenshot_hr_members.png}
+    \caption{HR dashboard -- member management (search, filters, actions)}
+    \label{fig:screenshot-hr-members}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/screenshot_hr_recruitment.png}
+    \caption{HR dashboard -- recruitment form builder}
+    \label{fig:screenshot-hr-recruitment}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/screenshot_hr_events.png}
+    \caption{HR dashboard -- event management and QR attendance}
+    \label{fig:screenshot-hr-events}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/screenshot_hr_teams.png}
+    \caption{HR dashboard -- teams and task assignment}
+    \label{fig:screenshot-hr-teams}
+\end{figure}
+
+\subsection{Networking Contacts (HR)}
+
+The bureau contacts page (\texttt{/dashboard/hr/contacts}) is the club networking book: HR can create contacts and set visibility to \textbf{organization only} (bureau), \textbf{all members}, or \textbf{private}. This lets the club keep useful external people (sponsors, speakers, partners) without exposing every lead to the whole membership.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/screenshot_hr_contacts.png}
+    \caption{HR dashboard -- networking contacts with visibility controls}
+    \label{fig:screenshot-hr-contacts}
+\end{figure}
+
+\section{Member Dashboard}
+
+The member dashboard focuses on personal engagement: assigned tasks, team membership, event participation, club points, news, and networking contacts.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/screenshot_member_home.png}
+    \caption{Member dashboard -- home (tasks, invites, points)}
+    \label{fig:screenshot-member-home}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/screenshot_member_tasks.png}
+    \caption{Member dashboard -- assigned tasks and submission}
+    \label{fig:screenshot-member-tasks}
+\end{figure}
+
+\subsection{Member Contacts}
+
+Members add private contacts from \texttt{/dashboard/member/contacts}. They also see contacts the bureau shared with visibility \texttt{MEMBERS}. They cannot escalate visibility themselves; only HR can publish a contact to the club.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/screenshot_member_contacts.png}
+    \caption{Member dashboard -- private and shared networking contacts}
+    \label{fig:screenshot-member-contacts}
+\end{figure}
+
+\section{Public AI Assistant on the Landing Page}
+
+The landing page hosts an \textbf{Ask Tafsula} chatbot. It answers practical visitor questions (upcoming events and times, how to join a club, how to create an organization account, registration) using Gemini on the server with grounding from the live public catalog. Suggested actions link to real routes such as \texttt{/events/\{id\}} or \texttt{/organizations/join}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.70\textwidth]{figures/screenshot_home_assistant.png}
+    \caption{Landing page -- Ask Tafsula assistant}
+    \label{fig:screenshot-assistant}
+\end{figure}
+
+\section{Platform Administration Dashboard}
+
+The platform administration dashboard provides cross-organization oversight: club-creation request review, club and user listings, and role assignment.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/screenshot_admin_home.png}
+    \caption{Platform admin dashboard -- overview}
+    \label{fig:screenshot-admin-home}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/screenshot_admin_join_requests.png}
+    \caption{Platform admin dashboard -- club creation requests}
+    \label{fig:screenshot-admin-join}
+\end{figure}
+
+\section{Code Excerpt -- Points Resolution Logic}
+
+To illustrate the implementation style, the following excerpt shows the general shape of the points-resolution helper (\texttt{lib/points.ts}), which reads the club's configurable points formula from \texttt{organization.modulesJson} and computes the credits to award for a given action (e.g. event attendance, approved task).
+
+\begin{lstlisting}[basicstyle=\small\ttfamily, breaklines=true, frame=single]
+export function resolvePointsFormula(
+  modulesJson: OrganizationModules,
+  action: "event_scan" | "event_early" | "task_approved",
+): number {
+  const formula = modulesJson.pointsFormula ?? DEFAULT_POINTS_FORMULA;
+  switch (action) {
+    case "event_scan":
+      return formula.eventScanPoints;
+    case "event_early":
+      return formula.eventEarlyBonus;
+    case "task_approved":
+      return formula.taskApprovedPoints;
+    default:
+      return 0;
+  }
+}
+\end{lstlisting}
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+This chapter illustrated the realization of Tafsula's main role-specific dashboards and highlighted a representative piece of business logic. The next chapter describes how the platform's behavior was verified.

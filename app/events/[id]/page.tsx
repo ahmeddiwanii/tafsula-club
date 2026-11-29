@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { useParams, useRouter } from "next/navigation"
+import { useSession } from "next-auth/react"
 import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
 import { Button } from "../../../components/ui/button"
@@ -90,6 +91,7 @@ interface RegistrationStatus { registered: boolean; status: string | null }
 export default function EventDetailPage() {
   const params = useParams()
   const router = useRouter()
+  const { data: session, status: sessionStatus } = useSession()
   const eventId = params.id as string
 
   const [event, setEvent] = useState<Event | null>(null)
@@ -97,7 +99,13 @@ export default function EventDetailPage() {
   const [loading, setLoading] = useState(true)
   const [registering, setRegistering] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [joinOrgUrl, setJoinOrgUrl] = useState<string | null>(null)
+  const [canRequestAccess, setCanRequestAccess] = useState(false)
+  const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [showToast, setShowToast] = useState(false)
+  const [showRegisterForm, setShowRegisterForm] = useState(false)
+  const [regPhone, setRegPhone] = useState("")
+  const [regNotes, setRegNotes] = useState("")
 
   useEffect(() => { fetchEvent(); fetchRegistrationStatus() }, [eventId])
 
@@ -113,13 +121,90 @@ export default function EventDetailPage() {
       if (r.ok) setRegistrationStatus(await r.json())
     } catch (e) { console.error(e) }
   }
+  const openRegisterForm = () => {
+    if (sessionStatus !== "loading" && !session?.user) {
+      router.push(`/auth/login?callbackUrl=${encodeURIComponent(`/events/${eventId}`)}`)
+      return
+    }
+    setError(null)
+    setShowRegisterForm(true)
+  }
+
   const handleRegister = async () => {
-    setRegistering(true); setError(null)
+    if (sessionStatus !== "loading" && !session?.user) {
+      router.push(`/auth/login?callbackUrl=${encodeURIComponent(`/events/${eventId}`)}`)
+      return
+    }
+    const phone = regPhone.trim()
+    if (!phone) {
+      setError("Please enter your phone number.")
+      return
+    }
+    setRegistering(true)
+    setError(null)
+    setJoinOrgUrl(null)
+    setCanRequestAccess(false)
+    setSuccessMessage(null)
     try {
-      const r = await fetch(`/api/events/${eventId}/register`, { method: "POST" })
-      if (r.ok) { await fetchRegistrationStatus(); await fetchEvent() }
-      else { const d = await r.json(); setError(d.error || "Registration failed") }
-    } catch { setError("Registration failed") } finally { setRegistering(false) }
+      const r = await fetch(`/api/events/${eventId}/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone, notes: regNotes.trim() || undefined }),
+      })
+      const d = await r.json().catch(() => ({}))
+      if (r.ok) {
+        setShowRegisterForm(false)
+        setRegPhone("")
+        setRegNotes("")
+        await fetchRegistrationStatus()
+        await fetchEvent()
+        setSuccessMessage(d.message || "You’re registered for this event.")
+        setShowToast(true)
+        setTimeout(() => setShowToast(false), 3500)
+      } else if (r.status === 401) {
+        router.push(`/auth/login?callbackUrl=${encodeURIComponent(`/events/${eventId}`)}`)
+      } else {
+        setError(d.error || "Registration failed")
+        if (d.joinOrgUrl) setJoinOrgUrl(d.joinOrgUrl)
+        if (d.canRequestAccess) setCanRequestAccess(true)
+      }
+    } catch {
+      setError("Registration failed. Try again in a moment.")
+    } finally {
+      setRegistering(false)
+    }
+  }
+
+  const handleRequestAccess = async () => {
+    if (sessionStatus !== "loading" && !session?.user) {
+      router.push(`/auth/login?callbackUrl=${encodeURIComponent(`/events/${eventId}`)}`)
+      return
+    }
+    setRegistering(true)
+    setError(null)
+    try {
+      const r = await fetch(`/api/events/${eventId}/requests`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: "I would like access to this private event." }),
+      })
+      const d = await r.json().catch(() => ({}))
+      if (r.ok) {
+        await fetchRegistrationStatus()
+        setCanRequestAccess(false)
+        setSuccessMessage("Request sent. The organizers will review it.")
+        setShowToast(true)
+        setTimeout(() => setShowToast(false), 3500)
+      } else if (r.status === 401) {
+        router.push(`/auth/login?callbackUrl=${encodeURIComponent(`/events/${eventId}`)}`)
+      } else {
+        setError(d.error || "Could not send request")
+      }
+    } catch {
+      setError("Could not send request. Try again.")
+    } finally {
+      setRegistering(false)
+    }
   }
   const handleUnregister = async () => {
     setRegistering(true); setError(null)
@@ -145,7 +230,7 @@ export default function EventDetailPage() {
 
   /* ─── Loading ─── */
   if (loading) return (
-    <div className="min-h-screen bg-[#0a0a0f] flex items-center justify-center" style={{ fontFamily: "'Inter'" }}>
+    <div className="min-h-screen bg-[#0a0a0f] flex items-center justify-center" style={{ fontFamily: "Figtree, sans-serif" }}>
       <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-col items-center gap-4">
         <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-emerald-500 flex items-center justify-center animate-pulse"><Calendar className="w-7 h-7 text-white" /></div>
         <p className="text-white/40 text-sm font-medium">Loading event...</p>
@@ -155,12 +240,12 @@ export default function EventDetailPage() {
 
   /* ─── Error ─── */
   if (error && !event) return (
-    <div className="min-h-screen bg-[#0a0a0f] text-white" style={{ fontFamily: "'Inter'" }}>
+    <div className="min-h-screen bg-[#0a0a0f] text-white" style={{ fontFamily: "Figtree, sans-serif" }}>
       <PublicNav />
       <div className="flex items-center justify-center min-h-screen">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center p-10 rounded-3xl border border-white/[0.08] bg-white/[0.03] max-w-sm mx-4">
           <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-red-500/10 flex items-center justify-center"><XCircle className="w-8 h-8 text-red-400" /></div>
-          <h2 className="text-xl font-bold mb-2" style={{ fontFamily: "'Space Grotesk'" }}>Event Not Found</h2>
+          <h2 className="text-xl font-bold mb-2" style={{ fontFamily: "Fraunces, serif" }}>Event not found</h2>
           <p className="text-white/40 text-sm mb-6">This event may have been removed.</p>
           <Link href="/events"><button className="px-6 py-2.5 rounded-xl font-semibold text-sm bg-gradient-to-r from-amber-500 to-emerald-500 text-white hover:opacity-90 transition">Browse Events</button></Link>
         </motion.div>
@@ -179,6 +264,7 @@ export default function EventDetailPage() {
   const spotsLeft = event.maxParticipants ? event.maxParticipants - regCount : null
   const isFull = spotsLeft !== null && spotsLeft <= 0
   const canRegister = event.status !== "COMPLETED" && event.status !== "CANCELLED"
+  const isPrivate = event.visibility === "PRIVATE"
   const visibleTags = (event.tags || []).filter(t => t !== "FREE" && t !== "COMING_SOON")
 
   const RegisterButton = ({ compact = false }: { compact?: boolean }) => (
@@ -187,13 +273,19 @@ export default function EventDetailPage() {
         {!compact && (
           <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
             <CheckCircle className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-            <span className="text-sm font-semibold text-emerald-300">You&apos;re in! See you there ✨</span>
+            <span className="text-sm font-semibold text-emerald-300">
+              {registrationStatus.status === "REGISTERED"
+                ? "Request sent — waiting for approval"
+                : "You’re in! See you there"}
+            </span>
           </div>
         )}
         {compact && (
           <div className="flex-1 flex items-center gap-2">
             <CheckCircle className="w-5 h-5 text-emerald-400" />
-            <span className="text-sm font-bold text-emerald-300">Registered ✓</span>
+            <span className="text-sm font-bold text-emerald-300">
+              {registrationStatus.status === "REGISTERED" ? "Pending" : "Registered"}
+            </span>
           </div>
         )}
         <button
@@ -201,43 +293,86 @@ export default function EventDetailPage() {
           disabled={registering}
           className={`${compact ? "" : "w-full"} px-5 py-2.5 rounded-xl text-sm font-semibold border border-red-500/30 text-red-400 hover:bg-red-500/10 transition disabled:opacity-50`}
         >
-          {registering ? <Loader2 className="w-4 h-4 animate-spin" /> : "Cancel Registration"}
+          {registering ? <Loader2 className="w-4 h-4 animate-spin" /> : "Cancel"}
         </button>
       </div>
+    ) : sessionStatus !== "loading" && !session?.user ? (
+      <div className="space-y-2">
+        <Link
+          href={`/auth/login?callbackUrl=${encodeURIComponent(`/events/${eventId}`)}`}
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#9C1C28] py-3.5 text-sm font-bold text-[#F7F3EA] shadow-lg transition hover:opacity-90"
+        >
+          Sign in to {isPrivate ? "request access" : "register"}
+        </Link>
+        <Link
+          href={`/auth/register?callbackUrl=${encodeURIComponent(`/events/${eventId}`)}`}
+          className="flex w-full items-center justify-center rounded-xl border border-white/15 py-2.5 text-sm font-semibold text-white/70 hover:bg-white/5"
+        >
+          Create account
+        </Link>
+      </div>
     ) : (
-      <button
-        onClick={handleRegister}
-        disabled={registering || isFull}
-        className={`w-full py-3.5 rounded-xl font-bold text-sm transition-all shadow-lg ${
-          isFull
-            ? "bg-white/[0.06] text-white/30 cursor-not-allowed"
-            : "bg-gradient-to-r from-amber-500 to-emerald-500 text-white hover:opacity-90 hover:shadow-xl shadow-amber-500/20"
-        }`}
-      >
-        {registering ? (
-          <span className="flex items-center justify-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Processing...</span>
-        ) : isFull ? (
-          "Event is Full"
+      <div className="space-y-2">
+        {isPrivate || canRequestAccess ? (
+          <button
+            onClick={handleRequestAccess}
+            disabled={registering}
+            className="w-full rounded-xl bg-[#9C1C28] py-3.5 text-sm font-bold text-[#F7F3EA] shadow-lg transition hover:opacity-90 disabled:opacity-50"
+          >
+            {registering ? (
+              <span className="flex items-center justify-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin" /> Sending…
+              </span>
+            ) : (
+              "Request access"
+            )}
+          </button>
         ) : (
-          <span className="flex items-center justify-center gap-2">
-            <CheckCircle className="w-4 h-4" />
-            Register Now {isFree ? "— It's Free!" : `— ${event.price} ${event.currency}`}
-          </span>
+          <button
+            onClick={openRegisterForm}
+            disabled={registering || isFull}
+            className={`w-full py-3.5 rounded-xl font-bold text-sm transition-all shadow-lg ${
+              isFull
+                ? "bg-white/[0.06] text-white/30 cursor-not-allowed"
+                : "bg-[#9C1C28] text-[#F7F3EA] hover:opacity-90 hover:shadow-xl shadow-pomegranate/20"
+            }`}
+          >
+            {registering ? (
+              <span className="flex items-center justify-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin" /> Registering…
+              </span>
+            ) : isFull ? (
+              "Event is full"
+            ) : (
+              <span className="flex items-center justify-center gap-2">
+                <CheckCircle className="w-4 h-4" />
+                Register {isFree ? "— free" : `— ${event.price} ${event.currency}`}
+              </span>
+            )}
+          </button>
         )}
-      </button>
+        {joinOrgUrl && (
+          <Link
+            href={joinOrgUrl}
+            className="flex w-full items-center justify-center rounded-xl border border-[#1F5C57]/40 bg-[#1F5C57]/15 py-2.5 text-sm font-semibold text-[#9fd4cf] hover:bg-[#1F5C57]/25"
+          >
+            Join the club first
+          </Link>
+        )}
+      </div>
     )
   )
 
   return (
-    <div className="min-h-screen bg-[#0a0a0f] text-white overflow-x-hidden" style={{ fontFamily: "'Inter'" }}>
+    <div className="min-h-screen bg-[#0a0a0f] text-white overflow-x-hidden" style={{ fontFamily: "Figtree, sans-serif" }}>
       <PublicNav />
 
       {/* Toast */}
       <AnimatePresence>
         {showToast && (
           <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}
-            className="fixed top-24 left-1/2 -translate-x-1/2 z-50 bg-emerald-500 text-white px-5 py-2.5 rounded-xl shadow-lg text-sm font-semibold">
-            ✅ Link copied!
+            className="fixed top-24 left-1/2 -translate-x-1/2 z-50 bg-emerald-600 text-white px-5 py-2.5 rounded-xl shadow-lg text-sm font-semibold max-w-sm text-center">
+            {successMessage || "Link copied!"}
           </motion.div>
         )}
       </AnimatePresence>
@@ -304,7 +439,7 @@ export default function EventDetailPage() {
               </div>
 
               {/* Title */}
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mb-4 leading-tight" style={{ fontFamily: "'Space Grotesk'" }}>{event.title}</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mb-4 leading-tight" style={{ fontFamily: "Fraunces, serif" }}>{event.title}</h1>
 
               {/* Organization */}
               <Link href={`/organizations/${event.organization.id}`} className="group">
@@ -329,7 +464,7 @@ export default function EventDetailPage() {
                 {[
                   { icon: <Calendar className="w-4 h-4 text-blue-400" />, label: "Date", value: comingSoon ? "TBD" : eventDate.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) },
                   { icon: <Clock className="w-4 h-4 text-emerald-400" />, label: "Time", value: comingSoon ? "TBD" : eventDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) },
-                  { icon: <Users className="w-4 h-4 text-purple-400" />, label: "Registered", value: `${regCount}${event.maxParticipants ? ` / ${event.maxParticipants}` : ""}` },
+                  { icon: <Users className="w-4 h-4 text-[#7ec4be]" />, label: "Registered", value: `${regCount}${event.maxParticipants ? ` / ${event.maxParticipants}` : ""}` },
                   { icon: <Ticket className="w-4 h-4 text-amber-400" />, label: "Price", value: isFree ? "Free" : `${event.price} ${event.currency}` },
                 ].map((item, i) => (
                   <div key={i} className="p-3 rounded-xl border border-white/[0.06] bg-white/[0.02] text-center">
@@ -364,7 +499,16 @@ export default function EventDetailPage() {
               {canRegister && (
                 <div className="mt-auto hidden lg:block">
                   <RegisterButton />
-                  {error && <p className="text-red-400 text-xs mt-2 text-center">{error}</p>}
+                  {error && (
+                    <div className="mt-2 text-center">
+                      <p className="text-red-400 text-xs">{error}</p>
+                      {joinOrgUrl && (
+                        <Link href={joinOrgUrl} className="text-saffron text-xs font-semibold underline mt-1 inline-block">
+                          Request to join this club →
+                        </Link>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -381,7 +525,7 @@ export default function EventDetailPage() {
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
                   className="rounded-2xl border border-white/[0.08] bg-white/[0.02] overflow-hidden">
                   <div className="px-6 py-4 border-b border-white/[0.06]">
-                    <h2 className="text-lg font-bold flex items-center gap-2" style={{ fontFamily: "'Space Grotesk'" }}>
+                    <h2 className="text-lg font-bold flex items-center gap-2" style={{ fontFamily: "Fraunces, serif" }}>
                       <span className="text-amber-400">📝</span> About This Event
                     </h2>
                   </div>
@@ -396,7 +540,7 @@ export default function EventDetailPage() {
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
                   className="rounded-2xl border border-white/[0.08] bg-white/[0.02] overflow-hidden">
                   <div className="px-6 py-4 border-b border-white/[0.06]">
-                    <h2 className="text-lg font-bold flex items-center gap-2" style={{ fontFamily: "'Space Grotesk'" }}>
+                    <h2 className="text-lg font-bold flex items-center gap-2" style={{ fontFamily: "Fraunces, serif" }}>
                       <span className="text-rose-400">📍</span> Location
                     </h2>
                   </div>
@@ -424,7 +568,7 @@ export default function EventDetailPage() {
               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
                 className="rounded-2xl border border-white/[0.08] bg-white/[0.02] overflow-hidden">
                 <div className="px-6 py-4 border-b border-white/[0.06]">
-                  <h2 className="text-lg font-bold flex items-center gap-2" style={{ fontFamily: "'Space Grotesk'" }}>
+                  <h2 className="text-lg font-bold flex items-center gap-2" style={{ fontFamily: "Fraunces, serif" }}>
                     <span className="text-blue-400">🗓️</span> Date & Time
                   </h2>
                 </div>
@@ -455,7 +599,7 @@ export default function EventDetailPage() {
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
                   className="rounded-2xl border border-white/[0.08] bg-white/[0.02] overflow-hidden">
                   <div className="px-5 py-4 border-b border-white/[0.06]">
-                    <h3 className="text-sm font-bold flex items-center gap-2" style={{ fontFamily: "'Space Grotesk'" }}>
+                    <h3 className="text-sm font-bold flex items-center gap-2" style={{ fontFamily: "Fraunces, serif" }}>
                       <Tag className="w-3.5 h-3.5 text-amber-400" /> Tags
                     </h3>
                   </div>
@@ -471,7 +615,7 @@ export default function EventDetailPage() {
               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
                 className="rounded-2xl border border-white/[0.08] bg-white/[0.02] overflow-hidden">
                 <div className="px-5 py-4 border-b border-white/[0.06]">
-                  <h3 className="text-sm font-bold flex items-center gap-2" style={{ fontFamily: "'Space Grotesk'" }}>
+                  <h3 className="text-sm font-bold flex items-center gap-2" style={{ fontFamily: "Fraunces, serif" }}>
                     <Zap className="w-3.5 h-3.5 text-emerald-400" /> Details
                   </h3>
                 </div>
@@ -517,7 +661,16 @@ export default function EventDetailPage() {
               {canRegister && (
                 <div className="lg:hidden">
                   <RegisterButton />
-                  {error && <p className="text-red-400 text-xs mt-2 text-center">{error}</p>}
+                  {error && (
+                    <div className="mt-2 text-center">
+                      <p className="text-red-400 text-xs">{error}</p>
+                      {joinOrgUrl && (
+                        <Link href={joinOrgUrl} className="text-saffron text-xs font-semibold underline mt-1 inline-block">
+                          Request to join this club →
+                        </Link>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -542,6 +695,85 @@ export default function EventDetailPage() {
           <div className="flex gap-1.5">{["bg-red-500/60", "bg-amber-400/60", "bg-emerald-500/60", "bg-blue-500/60"].map((b, i) => <div key={i} className={`w-2.5 h-2.5 rounded-full ${b}`} />)}</div>
         </div>
       </footer>
+
+      <AnimatePresence>
+        {showRegisterForm && (
+          <div className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+              onClick={() => !registering && setShowRegisterForm(false)}
+            />
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 24 }}
+              className="relative w-full max-w-md rounded-3xl border border-white/10 bg-[#12121a] p-6 shadow-2xl"
+            >
+              <h2 className="text-xl font-semibold text-white" style={{ fontFamily: "Fraunces, Georgia, serif" }}>
+                Register for {event?.title}
+              </h2>
+              <p className="mt-1 text-sm text-white/50">
+                Fill in your details so the organizers can reach you.
+              </p>
+              <div className="mt-5 space-y-4">
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/40">
+                    Phone number *
+                  </label>
+                  <input
+                    type="tel"
+                    value={regPhone}
+                    onChange={(e) => setRegPhone(e.target.value)}
+                    placeholder="+216 …"
+                    className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-white/30 outline-none focus:border-[#e85d4c]/60"
+                    autoFocus
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/40">
+                    Note (optional)
+                  </label>
+                  <textarea
+                    value={regNotes}
+                    onChange={(e) => setRegNotes(e.target.value)}
+                    rows={3}
+                    placeholder="Anything the organizers should know?"
+                    className="w-full resize-none rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-white/30 outline-none focus:border-[#e85d4c]/60"
+                  />
+                </div>
+                {error && <p className="text-xs text-red-400">{error}</p>}
+              </div>
+              <div className="mt-6 flex gap-3">
+                <button
+                  type="button"
+                  disabled={registering}
+                  onClick={() => setShowRegisterForm(false)}
+                  className="flex-1 rounded-xl border border-white/15 py-3 text-sm font-semibold text-white/70 hover:bg-white/5"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={registering}
+                  onClick={handleRegister}
+                  className="flex-1 rounded-xl bg-[#9C1C28] py-3 text-sm font-bold text-[#F7F3EA] hover:opacity-90 disabled:opacity-50"
+                >
+                  {registering ? (
+                    <span className="inline-flex items-center justify-center gap-2">
+                      <Loader2 className="h-4 w-4 animate-spin" /> Submitting…
+                    </span>
+                  ) : (
+                    "Submit registration"
+                  )}
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

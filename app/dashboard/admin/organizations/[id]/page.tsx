@@ -111,7 +111,7 @@ export default function OrganizationDetailPage() {
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-white flex items-center gap-3" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+            <h1 className="text-3xl font-bold tracking-tight text-white flex items-center gap-3" style={{ fontFamily: "Fraunces, serif" }}>
               <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500 to-fuchsia-500 flex items-center justify-center">
                 <Building2 className="w-5 h-5 text-white" />
               </div>

@@ -168,7 +168,7 @@ export default function HRTasksPage() {
                 Review work
               </Link>
             </Button>
-            <Button asChild className="h-11 rounded-xl bg-[#203b36] px-5 text-white hover:bg-[#2d5148]">
+            <Button asChild className="hr-on-dark h-11 rounded-xl bg-[#203b36] px-5 text-white hover:bg-[#2d5148]">
               <Link href="/dashboard/hr/tasks/create" className="flex items-center gap-2">
                 <Plus className="h-4 w-4" />
                 Create task
@@ -259,7 +259,7 @@ export default function HRTasksPage() {
                 <p className="mx-auto mt-2 mb-6 max-w-sm text-sm text-[#737c74]">
                   Create a task to give work to a team.
                 </p>
-                <Button asChild className="h-11 rounded-xl bg-[#203b36] px-6 text-white hover:bg-[#2d5148]">
+                <Button asChild className="hr-on-dark h-11 rounded-xl bg-[#203b36] px-6 text-white hover:bg-[#2d5148]">
                   <Link href="/dashboard/hr/tasks/create">Create task</Link>
                 </Button>
               </motion.div>
@@ -368,7 +368,7 @@ function TaskCard({ task, index, onDelete, onStatusChange }: { task: Task, index
           </button>
           <Link
             href={`/dashboard/hr/tasks/${task.id}`}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-1 rounded-xl bg-[#203b36] px-4 text-sm font-semibold text-white no-underline sm:flex-none"
+            className="hr-on-dark inline-flex h-10 flex-1 items-center justify-center gap-1 rounded-xl bg-[#203b36] px-4 text-sm font-semibold text-white no-underline sm:flex-none"
           >
             Open
             <ArrowRight className="h-4 w-4" />

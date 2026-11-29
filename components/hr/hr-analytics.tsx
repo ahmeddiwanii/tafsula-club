@@ -34,7 +34,7 @@ export function HRAnalytics({
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <Activity className="h-4 w-4 text-indigo-600" />
+              <Activity className="h-4 w-4 text-[#1F5C57]" />
               Growth
             </div>
             <p className="mt-1 text-xs text-slate-500">New members and event sign-ups</p>
@@ -46,8 +46,8 @@ export function HRAnalytics({
             <AreaChart data={trend}>
               <defs>
                 <linearGradient id="membersFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#6366f1" stopOpacity={0.35} />
-                  <stop offset="100%" stopColor="#6366f1" stopOpacity={0} />
+                  <stop offset="0%" stopColor="#1F5C57" stopOpacity={0.35} />
+                  <stop offset="100%" stopColor="#1F5C57" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="regFill" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#14b8a6" stopOpacity={0.35} />
@@ -64,14 +64,14 @@ export function HRAnalytics({
                   fontSize: 12,
                 }}
               />
-              <Area type="monotone" dataKey="members" stroke="#6366f1" fill="url(#membersFill)" name="New members" />
+              <Area type="monotone" dataKey="members" stroke="#1F5C57" fill="url(#membersFill)" name="New members" />
               <Area type="monotone" dataKey="registrations" stroke="#14b8a6" fill="url(#regFill)" name="Event sign-ups" />
             </AreaChart>
           </ResponsiveContainer>
         </div>
         <div className="mt-3 flex flex-wrap gap-4 text-[11px] text-slate-500">
           <span className="inline-flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-indigo-500" />
+            <span className="h-2 w-2 rounded-full bg-[#1F5C57]" />
             New members
           </span>
           <span className="inline-flex items-center gap-2">
@@ -83,7 +83,7 @@ export function HRAnalytics({
 
       <article className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
         <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-          <BarChart3 className="h-4 w-4 text-indigo-600" />
+          <BarChart3 className="h-4 w-4 text-[#1F5C57]" />
           Club tip
         </div>
         <p className="mt-1 text-xs text-slate-500">Keep your members moving</p>

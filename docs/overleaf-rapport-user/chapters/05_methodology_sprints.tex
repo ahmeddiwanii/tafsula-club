@@ -1,0 +1,149 @@
+\chapter{Methodology and Sprint Planning}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+The development of Tafsula followed an \textbf{Agile/Scrum} methodology. Rather than attempting to design and build the entire platform at once, the work was broken down into a sequence of \textbf{sprints}, each delivering a coherent, independently testable increment of functionality. This chapter describes the methodology adopted and details the content and outcome of each sprint.
+
+\section{Agile/Scrum Approach}
+
+Each sprint followed the same cycle:
+
+\begin{enumerate}[leftmargin=1.2cm]
+    \item \textbf{Sprint Planning}: selection of the \textit{user stories} to implement, based on priority and dependency on previous sprints.
+    \item \textbf{Development}: implementation of the data model (Prisma schema), API routes, and UI for the selected stories.
+    \item \textbf{Sprint Review}: manual verification that each user story behaves as expected (smoke testing against the acceptance criteria).
+    \item \textbf{Sprint Retrospective}: identification of improvements for the next sprint (e.g. refactoring a helper module, correcting an access-control gap).
+    \end{enumerate}
+
+The \textbf{product backlog} was derived directly from the functional requirements identified in Chapter 3, and reprioritized at the start of each sprint based on dependencies (for example, authentication had to precede club membership, which in turn had to precede event registration).
+
+\section{Sprint Breakdown}
+
+\subsection*{Sprint 0 -- Project Setup and Foundations}
+\addcontentsline{toc}{subsection}{Sprint 0 -- Project Setup and Foundations}
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item Initialization of the Next.js 15 project (App Router, TypeScript, Tailwind CSS).
+    \item Definition of the initial Prisma schema and PostgreSQL connection.
+    \item Project structure: \texttt{app/}, \texttt{lib/}, \texttt{prisma/}, \texttt{components/}.
+    \item Branding setup: color palette, typography (Figtree, Fraunces), base UI components.
+\end{itemize}
+
+\subsection*{Sprint 1 -- Identity and Access}
+\addcontentsline{toc}{subsection}{Sprint 1 -- Identity and Access}
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \texttt{User} model and \texttt{user\_role} enumeration (\texttt{SUPERADMIN}, \texttt{HR}, \texttt{MEMBER}, \texttt{REGULAR\_USER}).
+    \item Registration endpoint (\texttt{POST /api/auth/register}) with password hashing (bcrypt) and rate limiting.
+    \item NextAuth configuration with the Credentials provider and JWT session strategy (\texttt{lib/auth.ts}).
+    \item Role-based redirection logic (\texttt{app/dashboard/page.tsx}) and route protection (\texttt{middleware.ts}).
+    \item Password reset and change-password flows.
+\end{itemize}
+
+\textit{Sprint outcome: a user can register, log in, and is redirected to the correct dashboard shell based on their role.}
+
+\subsection*{Sprint 2 -- Clubs and Membership}
+\addcontentsline{toc}{subsection}{Sprint 2 -- Clubs and Membership}
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \texttt{Organization}, \texttt{OrganizationProfile}, and \texttt{OrganizationMembership} models.
+    \item Public club catalog and club detail pages (\texttt{/organizations}, \texttt{/organizations/[id]}).
+    \item Configurable recruitment form stored in \texttt{organization.modulesJson}.
+    \item \texttt{MembershipService} (\texttt{lib/membership.ts}): \texttt{upsertJoinRequest}, \texttt{approveMembership}, \texttt{rejectMembership}, \texttt{activateMembership}.
+    \item Bureau member-management dashboard: list, filter, approve/decline, pause/remove members.
+    \item \texttt{OrganizationJoinRequest} flow for creating new clubs, reviewed by the platform administrator.
+\end{itemize}
+
+\textit{Sprint outcome: a public user can request to join a club, and a bureau can review and approve/reject that request, activating the membership.}
+
+\subsection*{Sprint 3 -- Events Module}
+\addcontentsline{toc}{subsection}{Sprint 3 -- Events Module}
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \texttt{Event} model with \texttt{visibility} (\texttt{PUBLIC}, \texttt{ORG\_ONLY}, \texttt{MEMBERS\_ONLY}, \texttt{PRIVATE}) and \texttt{status} enumerations.
+    \item Event creation/editing dashboard for the bureau (\texttt{/dashboard/hr/events}).
+    \item Public event listing and detail pages, with visibility-aware registration logic (\texttt{POST /api/events/[id]/register}).
+    \item \texttt{EventRegistration} and \texttt{EventApprovalRequest} models for events requiring explicit approval.
+    \item QR-code generation (\texttt{EventQRCode}) and check-in flow (\texttt{EventAttendance}).
+    \item Email notifications for registration confirmation and HR notices (\texttt{lib/email.ts}).
+\end{itemize}
+
+\textit{Sprint outcome: events can be created with fine-grained visibility rules, and members/public users can register, get approved if required, and check in via QR code.}
+
+\subsection*{Sprint 4 -- Teams and Task Management}
+\addcontentsline{toc}{subsection}{Sprint 4 -- Teams and Task Management}
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \texttt{Team}, \texttt{TeamMember}, and \texttt{TeamDirector} models.
+    \item Team creation and member assignment UI (\texttt{/dashboard/hr/teams}).
+    \item \texttt{TeamTask} and \texttt{TeamTaskAssignment} models, supporting submission, approval/rejection, and comments.
+    \item \texttt{Assignment API} (\texttt{PUT /api/teams/tasks/assignment/[id]}) with actions \texttt{submit} / \texttt{approve} / \texttt{reject}.
+    \item Member-side task dashboard (\texttt{/dashboard/member/tasks}).
+\end{itemize}
+
+\textit{Sprint outcome: a bureau can organize members into teams, assign tasks, and members can submit work for review.}
+
+\subsection*{Sprint 5 -- Points, Ideas, News, and Notifications}
+\addcontentsline{toc}{subsection}{Sprint 5 -- Points, Ideas, News, and Notifications}
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \texttt{MemberCredit} model and \texttt{CreditsService} (\texttt{lib/credits.ts}), driven by a configurable points formula (\texttt{lib/points.ts}) stored in \texttt{organization.modulesJson}.
+    \item Automatic points allocation on task approval and event attendance (QR scan, early-check-in bonus).
+    \item \texttt{Proposal} model for member ideas, with a bureau review workflow.
+    \item \texttt{OrganizationPost} model for club news, with an approval workflow, likes, and comments.
+    \item \texttt{Notification} model and \texttt{dispatchNotification} helper for in-app notifications.
+\end{itemize}
+
+\textit{Sprint outcome: members are rewarded with points for participation, can submit ideas, and the bureau can publish club news; all actors receive relevant in-app notifications.}
+
+\subsection*{Sprint 6 -- Platform Administration and Polish}
+\addcontentsline{toc}{subsection}{Sprint 6 -- Platform Administration and Polish}
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item Platform admin dashboard (\texttt{/dashboard/admin}): KPIs, club-creation request review, user list, and role assignment.
+    \item Cross-cutting UI/UX polish: consistent dashboard shells for admin, HR, and member roles.
+    \item Removal of out-of-scope legacy features from the product surface (DISC assessment module, Story Studio navigation entry) while keeping underlying database tables for backward compatibility.
+    \item UML documentation of the final system (use case, class, and sequence diagrams) and preparation of this report.
+\end{itemize}
+
+\textit{Sprint outcome: the platform administrator has full cross-organization oversight, and the system reaches a stable, demo-ready state.}
+
+\subsection*{Sprint 7 -- Networking Contacts and Public AI Assistant}
+\addcontentsline{toc}{subsection}{Sprint 7 -- Networking Contacts and Public AI Assistant}
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item Hardening of the \texttt{contact} model with an explicit \texttt{visibility} field (\texttt{PRIVATE}, \texttt{ORG}, \texttt{MEMBERS}).
+    \item Member UI to capture private networking leads; HR UI to manage the club contact book and publish contacts to bureau-only or all-members scopes.
+    \item Navigation entries for Contacts in both HR and member dashboards.
+    \item Home-page \textbf{Ask Tafsula} chatbot (\texttt{POST /api/public/assistant/chat}) using Gemini with live grounding from organizations/events.
+    \item UML and report updates so diagrams and narrative match these post-sprint features.
+\end{itemize}
+
+\textit{Sprint outcome: clubs can keep a controlled networking address book, and visitors can ask grounded questions about the platform from the landing page.}
+
+\section{Sprint Summary}
+
+\begin{table}[H]
+\centering
+\caption{Summary of sprints and their main deliverables}
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Sprint} & \textbf{Main Deliverable} \\
+\midrule
+Sprint 0 & Project setup, tech stack, base UI \\
+Sprint 1 & Authentication, roles, route protection \\
+Sprint 2 & Clubs, recruitment, membership approval \\
+Sprint 3 & Events, visibility rules, QR attendance \\
+Sprint 4 & Teams, task assignment and review \\
+Sprint 5 & Points/credits, ideas, news, notifications \\
+Sprint 6 & Platform administration, polish, documentation \\
+Sprint 7 & Networking contacts visibility + Gemini home assistant \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+Structuring the project into sprints allowed each module (identity, membership, events, teams, points) to be delivered as a working increment before the next was started, reducing integration risk and keeping the system demo-able at the end of every sprint. The next chapter details the concrete implementation of these modules.

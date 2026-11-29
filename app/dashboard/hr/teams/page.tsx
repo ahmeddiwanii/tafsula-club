@@ -216,7 +216,7 @@ export default function TeamsPage() {
             </Button>
             <Button
               onClick={() => setShowCreateModal(true)}
-              className="h-11 w-full rounded-xl bg-[#203b36] text-white hover:bg-[#2d5148] sm:w-auto"
+              className="hr-on-dark h-11 w-full rounded-xl bg-[#203b36] text-white hover:bg-[#2d5148] sm:w-auto"
             >
               <Plus className="mr-2 h-4 w-4" />
               Create team
@@ -258,7 +258,7 @@ export default function TeamsPage() {
                 }}
                 className={`h-10 rounded-xl border px-4 text-xs font-semibold transition-all ${
                   filterType === f.id
-                    ? "border-[#203b36] bg-[#203b36] text-white"
+                    ? "hr-on-dark border-[#203b36] bg-[#203b36] text-white"
                     : "border-[#deddd3] bg-white text-[#53635a] hover:border-[#203b36]/30 hover:text-[#1e302d]"
                 }`}
               >
@@ -315,7 +315,7 @@ export default function TeamsPage() {
               </p>
               <Button
                 onClick={() => setShowCreateModal(true)}
-                className="h-11 rounded-xl bg-[#203b36] px-6 text-white hover:bg-[#2d5148]"
+                className="hr-on-dark h-11 rounded-xl bg-[#203b36] px-6 text-white hover:bg-[#2d5148]"
               >
                 Create team
               </Button>
@@ -448,7 +448,7 @@ export default function TeamsPage() {
                     Cancel
                   </Button>
                   <Button
-                    className="h-11 flex-1 rounded-xl bg-[#203b36] text-white hover:bg-[#2d5148]"
+                    className="hr-on-dark h-11 flex-1 rounded-xl bg-[#203b36] text-white hover:bg-[#2d5148]"
                     onClick={handleCreateTeam}
                     disabled={isCreating}
                   >
@@ -650,7 +650,7 @@ function TeamCard({
         <button
           type="button"
           onClick={onManage}
-          className="inline-flex h-9 items-center gap-1 rounded-xl bg-[#203b36] px-3 text-sm font-semibold text-white hover:bg-[#2d5148]"
+          className="hr-on-dark inline-flex h-9 items-center gap-1 rounded-xl bg-[#203b36] px-3 text-sm font-semibold text-white hover:bg-[#2d5148]"
         >
           Open <Eye className="h-3.5 w-3.5" />
         </button>

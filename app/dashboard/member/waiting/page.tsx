@@ -71,7 +71,7 @@ export default function MemberWaitingPage() {
           <BrandFigure id="peek" float delay={0.1} />
         </div>
 
-        <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#161210]/45">
+        <p className="mb-2 text-sm text-[#161210]/45">
           Request sent
         </p>
         <h1

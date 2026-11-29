@@ -95,7 +95,7 @@ export default function HRSettingsPage() {
     <HRLayout orgName={session?.user?.name || "Organization"}>
       <div className="max-w-3xl mx-auto">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-gray-900" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Settings</h1>
+          <h1 className="text-2xl font-bold text-gray-900" style={{ fontFamily: "Fraunces, serif" }}>Settings</h1>
           <p className="text-sm text-gray-500 mt-1">Manage your account and preferences</p>
         </div>
 
@@ -116,7 +116,7 @@ export default function HRSettingsPage() {
                 </div>
               </div>
               <AvatarPicker currentAvatarId={currentAvatar} onSelectAction={handleAvatarSelect} saving={avatarSaving} />
-              {avatarSaving && <p className="text-xs text-blue-500 mt-2 text-center">Saving...</p>}
+              {avatarSaving && <p className="text-xs text-[#7ec4be] mt-2 text-center">Saving...</p>}
             </CardContent>
           </Card>
 
@@ -124,7 +124,7 @@ export default function HRSettingsPage() {
           <Card className="border-0 shadow-sm">
             <CardHeader className="pb-3">
               <CardTitle className="text-base font-semibold flex items-center gap-2">
-                <User className="w-4 h-4 text-blue-600" /> Account Information
+                <User className="w-4 h-4 text-tile" /> Account Information
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -139,9 +139,9 @@ export default function HRSettingsPage() {
               </div>
               <div>
                 <label className="text-xs font-medium text-gray-500 mb-1.5 block">Role</label>
-                <Badge className="bg-blue-50 text-blue-600 border-blue-200">{session?.user?.role || "HR"}</Badge>
+                <Badge className="bg-tile/10 text-tile border-tile/30">{session?.user?.role || "HR"}</Badge>
               </div>
-              <Button onClick={handleSaveProfile} disabled={saving} size="sm" className="gap-1.5 bg-blue-600 hover:bg-blue-700">
+              <Button onClick={handleSaveProfile} disabled={saving} size="sm" className="hr-on-dark gap-1.5 bg-pomegranate text-white hover:bg-pomegranate/90">
                 {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : saved ? <Check className="w-3.5 h-3.5" /> : <Save className="w-3.5 h-3.5" />}
                 {saving ? "Saving..." : saved ? "Saved!" : "Save Changes"}
               </Button>
@@ -168,7 +168,7 @@ export default function HRSettingsPage() {
                   </div>
                   <button
                     onClick={() => n.set(!n.value)}
-                    className={`relative w-10 h-5.5 rounded-full transition-colors duration-200 ${n.value ? "bg-blue-600" : "bg-gray-200"}`}
+                    className={`relative w-10 h-5.5 rounded-full transition-colors duration-200 ${n.value ? "bg-pomegranate" : "bg-gray-200"}`}
                     style={{ width: 40, height: 22 }}
                   >
                     <span className={`absolute top-0.5 left-0.5 w-[18px] h-[18px] bg-white rounded-full shadow-sm transition-transform duration-200 ${n.value ? "translate-x-[18px]" : ""}`} />
@@ -200,7 +200,7 @@ export default function HRSettingsPage() {
                       {passwordError && <p className="text-xs text-red-500">{passwordError}</p>}
                       {passwordSuccess && <p className="text-xs text-emerald-600">{passwordSuccess}</p>}
                       <div className="flex gap-2">
-                        <Button size="sm" onClick={handleChangePassword} className="bg-blue-600 hover:bg-blue-700">Update Password</Button>
+                        <Button size="sm" onClick={handleChangePassword} className="hr-on-dark bg-pomegranate text-white hover:bg-pomegranate/90">Update Password</Button>
                         <Button size="sm" variant="ghost" onClick={() => { setShowPasswordForm(false); setPasswordError("") }}>Cancel</Button>
                       </div>
                     </div>

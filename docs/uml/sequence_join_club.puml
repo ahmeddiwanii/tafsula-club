@@ -1,0 +1,57 @@
+@startuml sequence_join_club
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+
+title Sequence — Join club (recruitment) & bureau approval
+
+actor "Public User /\nMember" as U
+actor "Bureau (HR)" as HR
+participant "Join page\n/organizations/[id]/join" as UI
+participant "API\nmembership / org join" as API
+participant "MembershipService\n(lib/membership.ts)" as MS
+participant "Notification /\nEmail (optional)" as N
+database "PostgreSQL" as DB
+participant "HR Members UI\n/dashboard/hr/members/[id]" as HRUI
+participant "Decision API\n/api/hr/employees/[id]/decision" as Dec
+
+== Request to join ==
+U -> UI : fill recruitment form + submit
+UI -> API : POST join request\n(answersJson, organizationId)
+API -> MS : upsertJoinRequest(opts)
+MS -> DB : organizationMembership.upsert\nstatus = AWAITING_HR
+MS -> DB : user.update\n(role→MEMBER if no active club,\nmemberStatus→AWAITING_HR)
+MS --> API : membership
+API --> UI : success
+UI --> U : waiting state\n(/dashboard/member/waiting)
+
+note right of MS
+  If user already has another
+  ACCEPTED club, active
+  organizationId is preserved.
+end note
+
+== Bureau review ==
+HR -> HRUI : open member needing review
+HRUI -> Dec : PATCH/POST decision\nACCEPTED | REJECTED
+
+alt ACCEPTED
+  Dec -> MS : approveMembership(userId, orgId)
+  MS -> DB : membership.status = ACCEPTED
+  MS -> MS : activateMembership(...)
+  MS -> DB : user.organizationId = org\nuser.role = MEMBER\nmemberStatus = ACCEPTED
+  Dec -> N : notify / email applicant (if configured)
+  Dec --> HRUI : success
+  HRUI --> HR : member marked Active
+else REJECTED
+  Dec -> MS : rejectMembership(userId, orgId)
+  MS -> DB : membership.status = REJECTED
+  alt user has another ACCEPTED membership
+    MS -> MS : activateMembership(otherOrg)
+  else no other club
+    MS -> DB : user.memberStatus = REJECTED
+  end
+  Dec --> HRUI : declined
+end
+
+@enduml

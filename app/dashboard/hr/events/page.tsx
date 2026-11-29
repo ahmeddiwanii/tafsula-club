@@ -157,9 +157,9 @@ export default function HREventsPage() {
           <div data-tour="events-create">
             <Button
               asChild
-              className="h-11 w-full rounded-xl bg-[#203b36] text-white hover:bg-[#2d5148] sm:w-auto"
+              className="hr-on-dark h-11 w-full rounded-xl bg-[#203b36] text-white hover:bg-[#2d5148] sm:w-auto"
             >
-              <Link href="/dashboard/hr/events/new" className="inline-flex items-center gap-2">
+              <Link href="/dashboard/hr/events/new" className="inline-flex items-center gap-2 text-white">
                 <Plus className="h-4 w-4" /> Create event
               </Link>
             </Button>
@@ -205,7 +205,7 @@ export default function HREventsPage() {
                 onClick={() => setStatusFilter(s)}
                 className={`h-10 rounded-xl border px-3 text-xs font-semibold sm:px-4 ${
                   statusFilter === s
-                    ? "border-[#203b36] bg-[#203b36] text-white"
+                    ? "hr-on-dark border-[#203b36] bg-[#203b36] text-white"
                     : "border-[#deddd3] bg-white text-[#53635a] hover:border-[#203b36]/30"
                 }`}
               >
@@ -231,8 +231,8 @@ export default function HREventsPage() {
                   ? "Nothing matches your search. Try another word."
                   : "Create your first event to get people together."}
               </p>
-              <Button asChild className="h-11 rounded-xl bg-[#203b36] px-6 text-white hover:bg-[#2d5148]">
-                <Link href="/dashboard/hr/events/new">Create event</Link>
+              <Button asChild className="hr-on-dark h-11 rounded-xl bg-[#203b36] px-6 text-white hover:bg-[#2d5148]">
+                <Link href="/dashboard/hr/events/new" className="text-white">Create event</Link>
               </Button>
             </div>
           ) : (
@@ -352,14 +352,25 @@ function EventCard({
       <div className="relative h-36 w-full overflow-hidden bg-[#f5f4ef] sm:h-40">
         {event.posterUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={event.posterUrl} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <div className="flex h-full items-center justify-center px-4 text-center text-sm font-medium text-[#8b938a]">
-            {event.title}
-          </div>
-        )}
+          <img
+            src={event.posterUrl}
+            alt=""
+            className="h-full w-full object-cover"
+            onError={(e) => {
+              e.currentTarget.style.display = "none"
+              const fallback = e.currentTarget.nextElementSibling as HTMLElement | null
+              if (fallback) fallback.hidden = false
+            }}
+          />
+        ) : null}
+        <div
+          hidden={Boolean(event.posterUrl)}
+          className="flex h-full items-center justify-center px-4 text-center text-sm font-medium text-[#8b938a]"
+        >
+          {event.title}
+        </div>
         <div className="absolute bottom-3 left-3 flex flex-wrap gap-1.5">
-          <Badge className="border border-white/20 bg-[#1e302d]/80 text-[10px] font-semibold text-white">
+          <Badge className="hr-on-dark border-0 bg-[#1e302d]/85 text-[10px] font-semibold text-white">
             {event.type?.replaceAll("_", " ") || "Event"}
           </Badge>
           <Badge
@@ -369,7 +380,7 @@ function EventCard({
                 : "border-[#deddd3] bg-white text-[#53635a]"
             }`}
           >
-            {event.visibility === "PUBLIC" ? "Public" : "Private"}
+            {event.visibility === "PUBLIC" ? "Public" : "Club only"}
           </Badge>
         </div>
       </div>
@@ -494,9 +505,9 @@ function EventCard({
           )}
           <Link
             href={`/dashboard/hr/events/${event.id}`}
-            className="mt-3 inline-flex h-10 w-full items-center justify-center gap-1 rounded-xl bg-[#203b36] text-sm font-semibold text-white no-underline hover:bg-[#2d5148]"
+            className="hr-on-dark mt-3 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#203b36] text-sm font-semibold text-white no-underline hover:bg-[#2d5148]"
           >
-            Open <Eye className="h-4 w-4" />
+            Open event <Eye className="h-4 w-4" />
           </Link>
         </div>
       </div>

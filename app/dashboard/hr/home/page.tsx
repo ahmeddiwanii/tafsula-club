@@ -173,7 +173,7 @@ export default async function HomePageFeed() {
                   <CardHeader className="pb-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex min-w-0 flex-1 items-center gap-2">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#203b36] text-sm font-bold text-white">
+                        <div className="hr-on-dark flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#203b36] text-sm font-bold text-white">
                           {post.author?.name?.charAt(0).toUpperCase()}
                         </div>
                         <div className="min-w-0">

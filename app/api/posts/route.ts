@@ -14,7 +14,8 @@ export async function GET(request: NextRequest) {
     
     let where: any = {};
     if (approved) {
-      where.status = 'published';
+      // Demo + HR publish paths have used both "published" and "approved"
+      where.status = { in: ["published", "approved", "APPROVED", "PUBLISHED"] }
     }
 
     if (session?.user?.organizationId) {

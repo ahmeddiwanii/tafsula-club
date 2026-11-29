@@ -1,0 +1,32 @@
+@startuml sequence_assistant
+skinparam shadowing false
+skinparam defaultFontName Arial
+
+title Tafsula — Sequence: home AI assistant (Gemini)
+
+actor Visitor
+participant "Home UI\nAsk Tafsula chatbot" as UI
+participant "API\nPOST /api/public/assistant/chat" as API
+participant "Grounding\nlib/assistant/grounding.ts" as GND
+database "PostgreSQL" as DB
+participant "Gemini API\n(server-side)" as GEM
+
+Visitor -> UI : Ask question\n(events / clubs / how to join…)
+UI -> API : { message, locale, history? }
+API -> API : rate-limit by IP
+API -> GND : getAssistantGrounding(locale)
+GND -> DB : organizations (public profiles)\n+ upcoming PUBLIC/ORG_ONLY events
+GND --> API : catalog + FAQ + product rules
+API -> GEM : system prompt + live evidence\n+ visitor question
+GEM --> API : grounded answer text
+API -> API : extract suggestedActions\n(/events/…, /organizations/join, …)
+API --> UI : { answer, suggestedActions, grounding }
+UI --> Visitor : Answer + deep links
+
+note right of API
+  GEMINI_API_KEY never sent to browser.
+  Answers must not invent clubs/dates;
+  only catalog + product knowledge.
+end note
+
+@enduml

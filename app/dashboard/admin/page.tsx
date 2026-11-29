@@ -4,7 +4,7 @@ import { UserRole } from "../../../types/user"
 import { authOptions } from "../../../lib/auth"
 import { prisma } from "../../../lib/db"
 import { AdminLayout } from "../../../components/layout/admin-layout"
-import { Building2, Users, Calendar, ShieldAlert, TrendingUp, BarChart3, Activity } from "lucide-react"
+import { Building2, Users, Calendar, ShieldAlert } from "lucide-react"
 import { formatDistanceToNow } from "date-fns"
 
 export default async function AdminDashboardPage() {
@@ -23,7 +23,7 @@ export default async function AdminDashboardPage() {
 
   const hrCount = userCounts.find((count: any) => count.role === "HR")?._count.id || 0
   const memberCount = userCounts.find((count: any) => count.role === "MEMBER")?._count.id || 0
-  const testCount = await prisma.result.count()
+  const eventCount = await prisma.event.count()
   const pendingRequestsCount = await prisma.organizationJoinRequest.count({
     where: { status: "PENDING" }
   })
@@ -50,15 +50,15 @@ export default async function AdminDashboardPage() {
       <div className="flex flex-col gap-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-white mb-1" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-              System Core
+            <h1 className="mb-1 text-3xl font-semibold tracking-tight text-jasmine sm:text-4xl" style={{ fontFamily: "Fraunces, serif" }}>
+              Platform overview
             </h1>
-            <p className="text-white/50 text-sm">Welcome back, Administrator. Here's what's happening across the platform.</p>
+            <p className="text-sm text-jasmine/55">Clubs, users, and join requests across Tafsula.</p>
           </div>
           <div className="flex items-center gap-3">
-             <div className="px-4 py-2 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center gap-2">
-                <ShieldAlert className="w-4 h-4 text-purple-400" />
-                <span className="text-purple-400 font-bold text-sm tracking-wide">ROOT ACCESS</span>
+             <div className="flex items-center gap-2 rounded-xl border border-pomegranate/25 bg-pomegranate/10 px-4 py-2">
+                <ShieldAlert className="h-4 w-4 text-pomegranate" />
+                <span className="text-sm font-semibold text-jasmine">Admin access</span>
              </div>
           </div>
         </div>
@@ -66,11 +66,11 @@ export default async function AdminDashboardPage() {
         {/* Top Stats Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           {[
-            { label: "Organizations", value: organizationCount, icon: Building2, color: "from-blue-500 to-indigo-500", link: "/dashboard/admin/organizations" },
-            { label: "HR Managers", value: hrCount, icon: Users, color: "from-emerald-500 to-teal-500", link: "/dashboard/admin/users" },
-            { label: "Total Members", value: memberCount, icon: Users, color: "from-amber-500 to-orange-500", link: "/dashboard/admin/users" },
-            { label: "Tests Completed", value: testCount, icon: Activity, color: "from-pink-500 to-rose-500", link: "#" },
-            { label: "Pending Requests", value: pendingRequestsCount, icon: ShieldAlert, color: "from-purple-500 to-fuchsia-500", link: "/dashboard/admin/join-requests" },
+            { label: "Clubs", value: organizationCount, icon: Building2, color: "from-[#1F5C57] to-[#243056]", link: "/dashboard/admin/organizations" },
+            { label: "Club leads (HR)", value: hrCount, icon: Users, color: "from-[#1F5C57] to-teal-600", link: "/dashboard/admin/users" },
+            { label: "Members", value: memberCount, icon: Users, color: "from-[#C9891A] to-amber-600", link: "/dashboard/admin/users" },
+            { label: "Events", value: eventCount, icon: Calendar, color: "from-[#9C1C28] to-[#1F5C57]", link: "/dashboard/admin/events" },
+            { label: "Club requests", value: pendingRequestsCount, icon: ShieldAlert, color: "from-[#9C1C28] to-[#C9891A]", link: "/dashboard/admin/join-requests" },
           ].map((stat, i) => (
             <Link key={i} href={stat.link}>
               <div className="group relative p-5 rounded-2xl border border-white/5 bg-white/[0.02] hover:bg-white/[0.04] transition-all overflow-hidden h-full flex flex-col justify-between">
@@ -81,8 +81,8 @@ export default async function AdminDashboardPage() {
                   </div>
                 </div>
                 <div>
-                  <h3 className="text-3xl font-black text-white mb-1" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>{stat.value}</h3>
-                  <p className="text-xs font-medium text-white/50 uppercase tracking-wider">{stat.label}</p>
+                  <h3 className="mb-1 text-3xl font-semibold tabular-nums text-jasmine">{stat.value}</h3>
+                  <p className="text-xs font-medium text-jasmine/45">{stat.label}</p>
                 </div>
               </div>
             </Link>
@@ -95,12 +95,12 @@ export default async function AdminDashboardPage() {
             <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/5 rounded-full blur-[80px]" />
             <div className="relative z-10 flex items-center justify-between mb-6">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-xl bg-blue-500/10 border border-blue-500/20">
-                  <Building2 className="w-5 h-5 text-blue-400" />
+                <div className="rounded-xl border border-tile/25 bg-tile/10 p-2">
+                  <Building2 className="h-5 w-5 text-tile" />
                 </div>
-                <h2 className="text-lg font-bold text-white tracking-wide" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Recent Organizations</h2>
+                <h2 className="text-lg font-semibold text-jasmine">Recent clubs</h2>
               </div>
-              <Link href="/dashboard/admin/organizations" className="text-xs font-bold text-blue-400 hover:text-blue-300 uppercase tracking-widest transition">View All</Link>
+              <Link href="/dashboard/admin/organizations" className="text-xs font-semibold text-tile transition hover:text-jasmine">View all</Link>
             </div>
             
             <div className="space-y-3">
@@ -124,15 +124,15 @@ export default async function AdminDashboardPage() {
 
           {/* Join Requests */}
           <div className="p-6 rounded-2xl border border-white/10 bg-[#0a0a0f] relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-purple-500/5 rounded-full blur-[80px]" />
+            <div className="absolute top-0 right-0 w-64 h-64 bg-pomegranate/5 rounded-full blur-[80px]" />
             <div className="relative z-10 flex items-center justify-between mb-6">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-xl bg-purple-500/10 border border-purple-500/20">
-                  <ShieldAlert className="w-5 h-5 text-purple-400" />
+                <div className="rounded-xl border border-pomegranate/25 bg-pomegranate/10 p-2">
+                  <ShieldAlert className="h-5 w-5 text-pomegranate" />
                 </div>
-                <h2 className="text-lg font-bold text-white tracking-wide" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Join Requests</h2>
+                <h2 className="text-lg font-semibold text-jasmine">Join requests</h2>
               </div>
-              <Link href="/dashboard/admin/join-requests" className="text-xs font-bold text-purple-400 hover:text-purple-300 uppercase tracking-widest transition">Manage All</Link>
+              <Link href="/dashboard/admin/join-requests" className="text-xs font-semibold text-saffron transition hover:text-jasmine">Manage all</Link>
             </div>
             
             <div className="space-y-3">

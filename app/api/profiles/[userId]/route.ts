@@ -2,6 +2,7 @@ import { getAuthSession } from "@/lib/request-auth"
 import { NextResponse } from "next/server"
 
 import { prisma } from "../../../../lib/db"
+import { ensureMemberCode } from "@/lib/member-code"
 
 function canView(session: any, userId: string, targetOrganizationId: string | null) {
   if (!session) return false
@@ -46,6 +47,16 @@ export async function GET(_: Request, context: { params: Promise<{ userId: strin
     return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
   }
 
+  const isOwner = session?.user?.id === userId
+  let memberCode: string | null = null
+  if (isOwner) {
+    try {
+      memberCode = await ensureMemberCode(userId)
+    } catch {
+      memberCode = null
+    }
+  }
+
   const personalitySnapshot =
     user.result.length > 0
       ? {
@@ -64,6 +75,7 @@ export async function GET(_: Request, context: { params: Promise<{ userId: strin
       email: user.email,
       role: user.role,
       organizationId: user.organizationId,
+      ...(isOwner ? { memberCode } : {}),
     },
     profile: user.profile,
     certificates: user.certificate,

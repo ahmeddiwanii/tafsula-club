@@ -74,7 +74,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
         decision === "ACCEPTED"
           ? "Your club approved you. Open your dashboard to get started."
           : "Your join request was not approved.",
-      actionUrl: decision === "ACCEPTED" ? "/dashboard/member/home" : "/auth/login?message=rejected",
+      actionUrl: decision === "ACCEPTED" ? "/dashboard/member" : "/auth/login?message=rejected",
     })
 
     const memberStatus = await getMemberStatus(id)

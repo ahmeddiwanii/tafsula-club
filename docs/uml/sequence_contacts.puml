@@ -1,0 +1,47 @@
+@startuml sequence_contacts
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+
+title Tafsula — Sequence: networking contact (add → HR share)
+
+actor Member
+actor "Bureau (HR)" as HR
+participant "UI\n/dashboard/member/contacts" as MUI
+participant "UI\n/dashboard/hr/contacts" as HUI
+participant "API\n/api/contacts" as API
+database "PostgreSQL\ncontact" as DB
+
+== Member captures a lead ==
+Member -> MUI : Add contact (name, email, notes…)
+MUI -> API : POST { …, visibility omitted }
+API -> API : force visibility = PRIVATE\n(isGeneral = false)
+API -> DB : INSERT contact
+API --> MUI : 200 { contact }
+MUI --> Member : Shown in My contacts
+
+== HR reviews & shares ==
+HR -> HUI : Open Contacts
+HUI -> API : GET (HR sees all org contacts)
+API -> DB : SELECT WHERE organizationId = active club
+API --> HUI : contacts[]
+HR -> HUI : Edit contact → visibility = MEMBERS\n(or ORG for bureau-only)
+HUI -> API : PATCH { id, visibility }
+API -> API : require role HR|SUPERADMIN\nto escalate visibility
+API -> DB : UPDATE visibility, isGeneral
+API --> HUI : 200 { contact }
+
+== Other members can see shared contact ==
+Member -> MUI : Refresh contacts
+MUI -> API : GET
+API -> DB : SELECT own OR visibility=MEMBERS
+API --> MUI : private + shared contacts
+MUI --> Member : Shared badge for club-wide contacts
+
+note right of API
+  ORG = only HR dashboard
+  MEMBERS = all accepted members
+  PRIVATE = adder (+ HR management)
+end note
+
+@enduml

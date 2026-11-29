@@ -322,8 +322,6 @@ function MemberCard({
   onDragStart: (emp: Member, source: string) => void
   isUnassigned?: boolean
 }) {
-  const discType = member.result?.[0]?.dominantType
-
   return (
     <div
       draggable
@@ -338,11 +336,6 @@ function MemberCard({
             <p className="text-xs text-gray-600 mt-1 truncate">{member.profile.headline}</p>
           )}
         </div>
-        {discType && (
-          <Badge className="bg-blue-100 text-blue-700 text-xs font-bold shrink-0">
-            {discType}
-          </Badge>
-        )}
       </div>
     </div>
   )

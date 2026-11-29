@@ -22,12 +22,12 @@ const statusTheme: any = {
   approved: { color: "text-emerald-700", bg: "bg-emerald-50", border: "border-emerald-200", icon: CheckCircle, label: "Approved" },
   submitted: { color: "text-amber-700", bg: "bg-amber-50", border: "border-amber-200", icon: Clock, label: "Pending" },
   rejected: { color: "text-rose-700", bg: "bg-rose-50", border: "border-rose-200", icon: X, label: "Rejected" },
-  in_review: { color: "text-blue-700", bg: "bg-blue-50", border: "border-blue-200", icon: Activity, label: "In review" },
+  in_review: { color: "text-tile", bg: "bg-tile/10", border: "border-tile/30", icon: Activity, label: "In review" },
 }
 
 const typeTheme: any = {
   idea: { icon: Lightbulb, color: "text-amber-600" },
-  event: { icon: Calendar, color: "text-blue-600" },
+  event: { icon: Calendar, color: "text-tile" },
   project: { icon: Target, color: "text-rose-600" },
   initiative: { icon: TrendingUp, color: "text-emerald-600" },
   default: { icon: Sparkles, color: "text-[#53635a]" },
@@ -220,7 +220,7 @@ export default function HRProposalsPage() {
                 onClick={() => setStatusFilter(s.id)}
                 className={`h-10 rounded-xl border px-4 text-xs font-semibold transition-all ${
                   statusFilter === s.id
-                    ? "border-[#203b36] bg-[#203b36] text-white"
+                    ? "hr-on-dark border-[#203b36] bg-[#203b36] text-white"
                     : "border-[#deddd3] bg-white text-[#53635a]"
                 }`}
               >
@@ -302,11 +302,11 @@ export default function HRProposalsPage() {
               <div className="shrink-0 p-6 sm:p-8 border-b border-white/[0.06]">
                  <div className="flex items-start justify-between gap-4">
                     <div className="flex items-center gap-4 min-w-0">
-                       <div className="w-14 h-14 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center shrink-0">
-                          {React.createElement((typeTheme[selectedProposal.type] || typeTheme.default).icon, { className: "w-7 h-7 text-blue-400" })}
+                       <div className="w-14 h-14 rounded-2xl bg-tile/10 border border-tile/20 flex items-center justify-center shrink-0">
+                          {React.createElement((typeTheme[selectedProposal.type] || typeTheme.default).icon, { className: "w-7 h-7 text-[#9fd4cf]" })}
                        </div>
                        <div className="min-w-0">
-                          <h2 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight break-words" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>{selectedProposal.title}</h2>
+                          <h2 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight break-words" style={{ fontFamily: "Fraunces, serif" }}>{selectedProposal.title}</h2>
                           <p className="text-white/40 text-xs font-bold uppercase tracking-widest mt-1">Ref · {selectedProposal.id.slice(-8).toUpperCase()}</p>
                           <div className="flex flex-wrap gap-2 mt-3">
                             <Badge variant="outline" className="border-white/15 text-white/60 text-[9px] font-black uppercase">
@@ -336,7 +336,7 @@ export default function HRProposalsPage() {
 
                  <div className="flex flex-wrap items-center gap-4 mt-6 p-4 bg-white/[0.02] border border-white/[0.05] rounded-2xl">
                     <div className="flex items-center gap-3">
-                       <div className="w-8 h-8 rounded-full bg-blue-500/20 border border-blue-500/20 flex items-center justify-center text-[10px] font-black text-blue-400">
+                       <div className="w-8 h-8 rounded-full bg-tile/20 border border-tile/20 flex items-center justify-center text-[10px] font-black text-[#9fd4cf]">
                           {selectedProposal.submittedBy?.name?.slice(0, 2).toUpperCase()}
                        </div>
                        <span className="text-[10px] font-black text-white/60 uppercase tracking-widest">{selectedProposal.submittedBy?.name}</span>
@@ -425,7 +425,7 @@ export default function HRProposalsPage() {
                             {selectedProposal.comments.map((c: any) => (
                               <div key={c.id} className="p-4 bg-white/[0.02] border border-white/[0.05] rounded-xl">
                                  <div className="flex items-center justify-between gap-2 mb-1">
-                                    <span className="text-[9px] font-black text-blue-400 uppercase tracking-widest">{c.author?.name || "HR"}</span>
+                                    <span className="text-[9px] font-black text-[#9fd4cf] uppercase tracking-widest">{c.author?.name || "HR"}</span>
                                     <span className="text-[9px] text-white/25">{c.createdAt ? new Date(c.createdAt).toLocaleString() : ""}</span>
                                  </div>
                                  <p className="text-sm text-white/55 whitespace-pre-wrap">{c.body}</p>
@@ -443,7 +443,7 @@ export default function HRProposalsPage() {
                          <textarea 
                            value={responseMessage}
                            onChange={(e) => setResponseMessage(e.target.value)}
-                           className="w-full bg-white/[0.02] border border-white/[0.08] rounded-2xl p-4 text-sm text-white placeholder:text-white/10 focus:outline-none focus:border-blue-500/30 transition-all min-h-[100px] resize-y"
+                           className="w-full bg-white/[0.02] border border-white/[0.08] rounded-2xl p-4 text-sm text-white placeholder:text-white/10 focus:outline-none focus:border-tile/30 transition-all min-h-[100px] resize-y"
                            placeholder="Optional note to the member (saved with approve or reject)…"
                          />
                          <div className="absolute top-4 right-4 pointer-events-none">
@@ -519,7 +519,7 @@ function ProposalCard({ proposal, idx, onClick }: { proposal: any; idx: number; 
             <span className={`rounded-lg border px-2.5 py-1 text-[10px] font-semibold ${theme.bg} ${theme.color} ${theme.border}`}>
               {theme.label || proposal.status}
             </span>
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#203b36] text-white">
+            <span className="hr-on-dark inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#203b36] text-white">
               <ArrowRight className="h-4 w-4" />
             </span>
           </div>

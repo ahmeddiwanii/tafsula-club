@@ -31,7 +31,7 @@ export default async function AdminEventsPage() {
     <AdminLayout role={userRole}>
       <div className="flex flex-col gap-6">
         <div className="flex items-center justify-between">
-          <h1 className="text-3xl font-bold tracking-tight text-white mb-1" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>All Events</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-white mb-1" style={{ fontFamily: "Fraunces, serif" }}>All Events</h1>
         </div>
 
         <Card className="bg-[#0a0a0f] border-white/5">
@@ -41,7 +41,10 @@ export default async function AdminEventsPage() {
           </CardHeader>
           <CardContent>
             {events.length === 0 ? (
-              <div className="text-center py-4 text-white/40">No events found.</div>
+              <div className="text-center py-8 text-jasmine/45">
+                <p>No events yet.</p>
+                <p className="text-sm text-jasmine/35 mt-1">Clubs create events from their HR dashboard.</p>
+              </div>
             ) : (
               <div className="rounded-xl border border-white/5 overflow-hidden">
                 <Table>

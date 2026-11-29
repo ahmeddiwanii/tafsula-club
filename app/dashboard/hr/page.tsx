@@ -2,7 +2,7 @@ import Link from "next/link"
 import { getServerSession } from "next-auth/next"
 import { ArrowUpRight, CalendarDays, CheckCheck, ClipboardList, Plus, Sparkles, UsersRound } from "lucide-react"
 
-import { HRAnalytics, type DISCPoint, type HRTrendPoint } from "@/components/hr/hr-analytics"
+import { HRAnalytics, type HRTrendPoint } from "@/components/hr/hr-analytics"
 import { KPICard } from "@/components/hr/dashboard-client"
 import { GuideBanner } from "@/components/dashboard/guide-banner"
 import { HRLayout } from "@/components/layout/hr-layout"
@@ -30,13 +30,11 @@ export default async function HRDashboardPage() {
 
   let organization
   let memberCount = 0
-  let testCompletionCount = 0
   let totalEvents = 0
   let totalRegistrations = 0
   let approvedRegistrations = 0
   let pendingTasks = 0
   let pendingProposals = 0
-  let discResults: DISCPoint[] = []
   let upcomingEvents: {
     id: string
     title: string
@@ -59,8 +57,6 @@ export default async function HRDashboardPage() {
     const [
       organizationRecord,
       members,
-      assessedMembers,
-      latestResults,
       eventCount,
       registrationCount,
       approvedCount,
@@ -73,19 +69,6 @@ export default async function HRDashboardPage() {
     ] = await Promise.all([
       prisma.organization.findUnique({ where: { id: organizationId } }),
       prisma.user.count({ where: { organizationId, role: "MEMBER" } }),
-      prisma.user.count({
-        where: { organizationId, role: "MEMBER", result: { some: {} } },
-      }),
-      prisma.user.findMany({
-        where: { organizationId, role: "MEMBER", result: { some: {} } },
-        select: {
-          result: {
-            orderBy: { createdAt: "desc" },
-            take: 1,
-            select: { dominantType: true },
-          },
-        },
-      }),
       prisma.event.count({ where: { organizationId } }),
       prisma.eventRegistration.count({
         where: { event: { organizationId } },
@@ -150,7 +133,6 @@ export default async function HRDashboardPage() {
 
     organization = organizationRecord
     memberCount = members
-    testCompletionCount = assessedMembers
     totalEvents = eventCount
     totalRegistrations = registrationCount
     approvedRegistrations = approvedCount
@@ -160,13 +142,6 @@ export default async function HRDashboardPage() {
     recentTasks = tasks
     membersCreated = memberActivity.map(({ createdAt }) => createdAt)
     registrationsCreated = eventActivity.map(({ appliedAt }) => appliedAt)
-
-    const counts: Record<string, number> = { D: 0, I: 0, S: 0, C: 0 }
-    for (const member of latestResults) {
-      const type = member.result[0]?.dominantType
-      if (type && type in counts) counts[type] += 1
-    }
-    discResults = Object.entries(counts).map(([type, count]) => ({ type, count }))
   } catch (error) {
     console.error("HR dashboard data load failed:", error)
     return (
@@ -175,9 +150,6 @@ export default async function HRDashboardPage() {
       </div>
     )
   }
-
-  const completionRate =
-    memberCount > 0 ? Math.round((testCompletionCount / memberCount) * 100) : 0
 
   const trend: HRTrendPoint[] = Array.from({ length: 6 }, (_, index) => {
     const date = new Date(now.getFullYear(), now.getMonth() - 5 + index, 1)
@@ -241,13 +213,6 @@ export default async function HRDashboardPage() {
               <Plus className="h-4 w-4" />
               New event
             </Link>
-            <Link
-              href="/dashboard/hr/story-studio"
-              className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#c4e46a]/40 bg-[#c4e46a]/10 px-3.5 text-sm font-medium text-[#c4e46a] transition-colors hover:bg-[#c4e46a]/20"
-            >
-              <Sparkles className="h-4 w-4" />
-              Story Studio
-            </Link>
           </div>
           </div>
         </section>
@@ -258,7 +223,7 @@ export default async function HRDashboardPage() {
             label="Members"
             value={memberCount}
             sub="People in your club"
-            color="blue"
+            color="tile"
           />
           <KPICard
             iconName="check"
@@ -272,7 +237,7 @@ export default async function HRDashboardPage() {
             label="Upcoming events"
             value={upcomingEvents.length}
             sub={`${totalEvents} events created in total`}
-            color="purple"
+            color="night"
           />
           <KPICard
             iconName="zap"
@@ -283,7 +248,7 @@ export default async function HRDashboardPage() {
           />
         </section>
 
-        <HRAnalytics trend={trend} disc={[]} />
+        <HRAnalytics trend={trend} />
 
         <section className="grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.9fr)]">
           <article className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
@@ -294,7 +259,7 @@ export default async function HRDashboardPage() {
               </div>
               <Link
                 href="/dashboard/hr/events"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#1F5C57] hover:text-[#163f3b]"
               >
                 All events <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
@@ -307,21 +272,21 @@ export default async function HRDashboardPage() {
                     href={`/dashboard/hr/events/${event.id}`}
                     className="group flex items-center gap-3 py-3.5 first:pt-1 last:pb-1"
                   >
-                    <span className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl bg-indigo-50 text-indigo-700">
+                    <span className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl bg-[#1F5C57]/10 text-[#1F5C57]">
                       <span className="text-[9px] font-bold uppercase">
                         {new Intl.DateTimeFormat("en", { month: "short" }).format(event.startAt)}
                       </span>
                       <span className="text-sm font-semibold leading-4">{event.startAt.getDate()}</span>
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium text-slate-800 group-hover:text-indigo-700">
+                      <span className="block truncate text-sm font-medium text-slate-800 group-hover:text-[#1F5C57]">
                         {event.title}
                       </span>
                       <span className="mt-1 block text-xs text-slate-500">
                         {event.format.replaceAll("_", " ")} · {event._count.registrations} registered
                       </span>
                     </span>
-                    <ArrowUpRight className="h-4 w-4 text-slate-300 transition-colors group-hover:text-indigo-500" />
+                    <ArrowUpRight className="h-4 w-4 text-slate-300 transition-colors group-hover:text-[#1F5C57]" />
                   </Link>
                 ))}
               </div>
@@ -332,7 +297,7 @@ export default async function HRDashboardPage() {
                 <p className="mt-1 text-xs text-slate-500">Create an event to bring your team together.</p>
                 <Link
                   href="/dashboard/hr/events/new"
-                  className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600"
+                  className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#1F5C57]"
                 >
                   Create an event <ArrowUpRight className="h-3.5 w-3.5" />
                 </Link>
@@ -353,9 +318,9 @@ export default async function HRDashboardPage() {
             <div className="space-y-2">
               <Link
                 href="/dashboard/hr/tasks/review"
-                className="flex items-center gap-3 rounded-xl border border-slate-100 p-3 transition-colors hover:border-indigo-100 hover:bg-indigo-50/50"
+                className="flex items-center gap-3 rounded-xl border border-slate-100 p-3 transition-colors hover:border-[#1F5C57]/20 hover:bg-[#1F5C57]/5"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1F5C57]/10 text-[#1F5C57]">
                   <CheckCheck className="h-4 w-4" />
                 </span>
                 <span className="flex-1">
@@ -368,14 +333,14 @@ export default async function HRDashboardPage() {
               </Link>
               <Link
                 href="/dashboard/hr/proposals"
-                className="flex items-center gap-3 rounded-xl border border-slate-100 p-3 transition-colors hover:border-indigo-100 hover:bg-indigo-50/50"
+                className="flex items-center gap-3 rounded-xl border border-slate-100 p-3 transition-colors hover:border-[#1F5C57]/20 hover:bg-[#1F5C57]/5"
               >
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
                   <ClipboardList className="h-4 w-4" />
                 </span>
                 <span className="flex-1">
-                  <span className="block text-xs font-semibold text-slate-800">Team proposals</span>
-                  <span className="mt-0.5 block text-[11px] text-slate-500">Share feedback with your team</span>
+                  <span className="block text-xs font-semibold text-slate-800">Member ideas</span>
+                  <span className="mt-0.5 block text-[11px] text-slate-500">Ideas waiting for your reply</span>
                 </span>
                 <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700">
                   {pendingProposals}
@@ -393,7 +358,7 @@ export default async function HRDashboardPage() {
             </div>
             <Link
               href="/dashboard/hr/tasks"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#1F5C57] hover:text-[#163f3b]"
             >
               Manage tasks <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
@@ -404,7 +369,7 @@ export default async function HRDashboardPage() {
                 <Link
                   key={task.id}
                   href="/dashboard/hr/tasks"
-                  className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-100 p-3 transition-colors hover:border-indigo-100 hover:bg-slate-50"
+                  className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-100 p-3 transition-colors hover:border-[#1F5C57]/20 hover:bg-slate-50"
                 >
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
                     <ClipboardList className="h-4 w-4" />
@@ -425,7 +390,7 @@ export default async function HRDashboardPage() {
               <p className="mt-1 text-xs text-slate-500">Create a task to get your team moving.</p>
               <Link
                 href="/dashboard/hr/tasks/create"
-                className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600"
+                className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#1F5C57]"
               >
                 Create a task <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
@@ -434,7 +399,7 @@ export default async function HRDashboardPage() {
         </section>
 
         <footer className="flex flex-wrap items-center justify-between gap-2 px-1 pb-2 text-[11px] text-slate-400">
-          <span>{organization?.name || "Tafsula"} · HR workspace</span>
+          <span>{organization?.name || "Tafsula"} · Bureau workspace</span>
           <span>Metrics are based on current organization records.</span>
         </footer>
       </div>

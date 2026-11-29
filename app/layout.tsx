@@ -26,8 +26,9 @@ export default function RootLayout({
   const isHRDashboard = pathname.startsWith("/dashboard/hr")
   const isMemberDashboard = pathname.startsWith("/dashboard/member")
   const isAdminDashboard = pathname.startsWith("/dashboard/admin")
+  const isPresentPage = pathname.startsWith("/present")
   const isFullBleedPage =
-    isPublicPage || isAuthPage || isHRDashboard || isMemberDashboard || isAdminDashboard
+    isPublicPage || isAuthPage || isHRDashboard || isMemberDashboard || isAdminDashboard || isPresentPage
 
   return (
     <html lang="fr" suppressHydrationWarning>

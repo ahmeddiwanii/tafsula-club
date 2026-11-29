@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation"
 import { useSession } from "next-auth/react"
 import { UserRole } from "../../../../types/user"
 import { AdminLayout } from "../../../../components/layout/admin-layout"
-import { Search, Users, ExternalLink, Shield, Mail, Building2 } from "lucide-react"
+import Link from "next/link"
+import { Search, Users, Shield, Mail, Building2, UserPlus } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import { motion } from "framer-motion"
 
 export default function UsersPage() {
@@ -57,12 +59,22 @@ export default function UsersPage() {
     }
   }
 
+  const formatRoleLabel = (role: string) => {
+    switch (role) {
+      case "SUPERADMIN": return "Super admin"
+      case "REGULAR_USER": return "Public user"
+      default:
+        return role.charAt(0) + role.slice(1).toLowerCase()
+    }
+  }
+
   const getRoleColor = (role: string) => {
     switch (role) {
-      case "SUPERADMIN": return "text-purple-400 bg-purple-500/10 border-purple-500/20"
-      case "HR": return "text-emerald-400 bg-emerald-500/10 border-emerald-500/20"
-      case "MEMBER": return "text-blue-400 bg-blue-500/10 border-blue-500/20"
-      default: return "text-white/60 bg-white/5 border-white/10"
+      case "SUPERADMIN": return "text-pomegranate bg-pomegranate/10 border-pomegranate/25"
+      case "HR": return "text-tile bg-tile/10 border-tile/25"
+      case "MEMBER": return "text-saffron bg-saffron/10 border-saffron/25"
+      case "REGULAR_USER": return "text-jasmine/70 bg-jasmine/5 border-jasmine/15"
+      default: return "text-jasmine/60 bg-white/5 border-white/10"
     }
   }
 
@@ -72,7 +84,7 @@ export default function UsersPage() {
     return (
       <AdminLayout role={userRole}>
         <div className="flex justify-center items-center h-[60vh]">
-          <div className="w-12 h-12 border-4 border-purple-500/30 border-t-purple-500 rounded-full animate-spin" />
+          <div className="w-12 h-12 border-4 border-pomegranate/20 border-t-pomegranate rounded-full animate-spin" />
         </div>
       </AdminLayout>
     )
@@ -93,29 +105,37 @@ export default function UsersPage() {
       <div className="flex flex-col gap-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-white mb-1" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-              Global Users
+            <h1 className="text-3xl font-bold tracking-tight text-jasmine mb-1" style={{ fontFamily: "Fraunces, serif" }}>
+              All users
             </h1>
-            <p className="text-white/50 text-sm">Manage all users across the platform.</p>
+            <p className="text-jasmine/50 text-sm">Everyone on Tafsula — clubs, members, and public accounts.</p>
           </div>
+          <Button asChild className="bg-pomegranate hover:bg-pomegranate/90 text-jasmine">
+            <Link href="/dashboard/admin/users/new">
+              <UserPlus className="w-4 h-4 mr-2" /> Invite user
+            </Link>
+          </Button>
         </div>
 
         {/* Search */}
         <div className="relative group max-w-md">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/20 group-focus-within:text-purple-400 transition-colors" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-jasmine/25 group-focus-within:text-pomegranate transition-colors" />
           <input
             type="text"
             placeholder="Search users by name, email, or org..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-12 pl-12 pr-4 bg-[#0a0a0f] border border-white/10 rounded-xl text-white placeholder:text-white/20 focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 transition-all"
+            className="w-full h-12 pl-12 pr-4 bg-[#0a0a0f] border border-jasmine/10 rounded-xl text-jasmine placeholder:text-jasmine/25 focus:outline-none focus:border-pomegranate/40 focus:ring-1 focus:ring-pomegranate/30 transition-all"
           />
         </div>
 
         {filteredUsers.length === 0 ? (
           <div className="p-12 rounded-2xl border border-white/5 bg-[#0a0a0f] text-center">
             <Users className="w-12 h-12 text-white/10 mx-auto mb-4" />
-            <p className="text-white/40">No users found.</p>
+            <p className="text-jasmine/40">No users match your search.</p>
+            <Button asChild variant="outline" className="mt-4 border-jasmine/15 text-jasmine/70">
+              <Link href="/dashboard/admin/users/new">Invite user</Link>
+            </Button>
           </div>
         ) : (
           <div className="rounded-2xl border border-white/5 bg-[#0a0a0f] overflow-hidden">
@@ -149,7 +169,7 @@ export default function UsersPage() {
                       <td className="px-6 py-4">
                         <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10px] font-black uppercase tracking-widest ${getRoleColor(user.role)}`}>
                           <Shield className="w-3 h-3" />
-                          {user.role}
+                          {formatRoleLabel(user.role)}
                         </span>
                       </td>
                       <td className="px-6 py-4">
@@ -159,16 +179,16 @@ export default function UsersPage() {
                             {user.organization.name}
                           </div>
                         ) : (
-                          <span className="text-sm text-white/20 italic">No Organization</span>
+                          <span className="text-sm text-jasmine/30 italic">No club</span>
                         )}
                       </td>
                       <td className="px-6 py-4 text-right">
-                        <button 
-                          onClick={() => router.push(`/dashboard/admin/users/${user.id}`)}
-                          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-purple-500/20 text-white/40 hover:text-purple-400 text-xs font-bold uppercase tracking-widest transition-colors"
+                        <a
+                          href={`mailto:${user.email}`}
+                          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-jasmine/10 bg-white/5 hover:bg-pomegranate/10 text-jasmine/50 hover:text-jasmine text-xs font-semibold transition-colors"
                         >
-                          View <ExternalLink className="w-3 h-3" />
-                        </button>
+                          <Mail className="w-3 h-3" /> Email user
+                        </a>
                       </td>
                     </motion.tr>
                   ))}

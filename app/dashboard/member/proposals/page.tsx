@@ -35,21 +35,21 @@ const ProposalGuide = ({ onClose }: { onClose: () => void }) => {
 
   const pages = [
     {
-      title: "Welcome to Proposal Studio",
-      subtitle: "✨ Turn Your Ideas Into Impact",
+      title: "Share an idea",
+      subtitle: "Turn a simple idea into something the club can act on",
       icon: "📖",
-      bgGradient: "from-blue-600 to-indigo-600",
+      bgGradient: "from-pomegranate to-tile",
       content: (
         <div className="space-y-6">
           <p className="text-lg leading-relaxed text-gray-700">
             You're about to create something amazing. This guide will help you structure your proposal like a pro – no business jargon, just smart thinking.
           </p>
           <div className="grid grid-cols-2 gap-4 mt-6">
-            <div className="bg-blue-50 p-4 rounded-lg text-center">
+            <div className="bg-pomegranate/10 p-4 rounded-lg text-center">
               <div className="text-3xl mb-2">🎯</div>
               <p className="text-sm font-bold text-gray-700">Clear Thinking</p>
             </div>
-            <div className="bg-indigo-50 p-4 rounded-lg text-center">
+            <div className="bg-tile/10 p-4 rounded-lg text-center">
               <div className="text-3xl mb-2">💪</div>
               <p className="text-sm font-bold text-gray-700">Strong Ideas</p>
             </div>
@@ -109,7 +109,7 @@ const ProposalGuide = ({ onClose }: { onClose: () => void }) => {
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-blue-50 to-sky-50 p-5 rounded-xl border-l-4 border-blue-500">
+          <div className="bg-gradient-to-br from-jasmine to-plaster p-5 rounded-xl border-l-4 border-tile">
             <div className="flex items-start gap-3">
               <span className="text-3xl">🌟</span>
               <div className="flex-1">
@@ -118,7 +118,7 @@ const ProposalGuide = ({ onClose }: { onClose: () => void }) => {
                 <p className="text-sm text-gray-700 mt-3 leading-relaxed">
                   Look around! Trends, partnerships, timing, or things in the world that could help your idea WIN.
                 </p>
-                <div className="bg-white p-3 rounded-lg mt-3 border border-blue-200">
+                <div className="bg-white p-3 rounded-lg mt-3 border border-tile/20">
                   <p className="text-xs font-bold text-gray-700 mb-1">✅ Easy Example:</p>
                   <p className="text-xs text-gray-600">"People care more about environment now" or "We could partner with Company X"</p>
                 </div>
@@ -161,14 +161,14 @@ const ProposalGuide = ({ onClose }: { onClose: () => void }) => {
             💡 SMART = Goals that are CLEAR, DOABLE & TRACKABLE!
           </p>
 
-          <div className="bg-indigo-50 p-5 rounded-lg border-l-4 border-indigo-500">
+          <div className="bg-tile/10 p-5 rounded-lg border-l-4 border-tile">
             <div className="flex items-start gap-3">
               <span className="text-2xl">✓</span>
               <div className="flex-1">
                 <h4 className="font-black text-gray-900">Specific</h4>
                 <p className="text-xs text-gray-600 font-semibold italic mt-1">"Be CLEAR & DETAILED"</p>
                 <p className="text-sm text-gray-700 mt-2">Don't say "do something." Say EXACTLY what you'll do.</p>
-                <div className="bg-white p-3 rounded-lg mt-3 border border-indigo-200">
+                <div className="bg-white p-3 rounded-lg mt-3 border border-tile/20">
                   <p className="text-xs font-bold text-gray-700 mb-1">❌ Too Vague:</p>
                   <p className="text-xs text-gray-600 mb-2">"Improve community"</p>
                   <p className="text-xs font-bold text-gray-700 mb-1">✅ Perfect:</p>
@@ -178,14 +178,14 @@ const ProposalGuide = ({ onClose }: { onClose: () => void }) => {
             </div>
           </div>
 
-          <div className="bg-blue-50 p-5 rounded-lg border-l-4 border-blue-500">
+          <div className="bg-pomegranate/10 p-5 rounded-lg border-l-4 border-pomegranate">
             <div className="flex items-start gap-3">
               <span className="text-2xl">📊</span>
               <div className="flex-1">
                 <h4 className="font-black text-gray-900">Measurable</h4>
                 <p className="text-xs text-gray-600 font-semibold italic mt-1">"Add NUMBERS & PROOF"</p>
                 <p className="text-sm text-gray-700 mt-2">How will you KNOW it worked? Use numbers, dates, or stats!</p>
-                <div className="bg-white p-3 rounded-lg mt-3 border border-blue-200">
+                <div className="bg-white p-3 rounded-lg mt-3 border border-pomegranate/20">
                   <p className="text-xs font-bold text-gray-700 mb-1">❌ Too Soft:</p>
                   <p className="text-xs text-gray-600 mb-2">"Reach many people"</p>
                   <p className="text-xs font-bold text-gray-700 mb-1">✅ Perfect:</p>
@@ -292,7 +292,7 @@ const ProposalGuide = ({ onClose }: { onClose: () => void }) => {
             </ul>
           </div>
 
-          <div className="bg-gradient-to-r from-blue-500 to-indigo-600 text-white p-6 rounded-xl text-center">
+          <div className="bg-gradient-to-r from-pomegranate to-tile text-white p-6 rounded-xl text-center">
             <p className="text-lg font-bold mb-2">You've Got This! 💪</p>
             <p className="text-sm opacity-90">
               Your idea matters. Let's show the world what you can do.
@@ -409,7 +409,7 @@ const ProposalGuide = ({ onClose }: { onClose: () => void }) => {
             {/* Book Footer Navigation */}
             <div className="bg-white border-t border-gray-200 p-6 flex items-center justify-between">
               {/* Progress bar */}
-              <div className="absolute left-0 bottom-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-600" style={{ width: `${((currentPage + 1) / pages.length) * 100}%` }} />
+              <div className="absolute left-0 bottom-0 h-1 bg-gradient-to-r from-pomegranate to-tile" style={{ width: `${((currentPage + 1) / pages.length) * 100}%` }} />
 
               <motion.button
                 whileHover={{ scale: 1.05 }}
@@ -429,7 +429,7 @@ const ProposalGuide = ({ onClose }: { onClose: () => void }) => {
                     onClick={() => handlePageChange(idx)}
                     animate={{
                       scale: idx === currentPage ? 1.2 : 1,
-                      backgroundColor: idx === currentPage ? "#3b82f6" : "#e5e7eb",
+                      backgroundColor: idx === currentPage ? "#1F5C57" : "#e5e7eb",
                     }}
                     className="w-2 h-2 rounded-full transition-all cursor-pointer"
                   />
@@ -441,7 +441,7 @@ const ProposalGuide = ({ onClose }: { onClose: () => void }) => {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => handlePageChange(currentPage + 1)}
-                  className="flex items-center gap-2 px-5 py-2 rounded-lg bg-blue-500 text-white font-semibold hover:bg-blue-600 transition-colors"
+                  className="flex items-center gap-2 px-5 py-2 rounded-lg bg-pomegranate text-white font-semibold hover:bg-pomegranate/90 transition-colors"
                 >
                   Next →
                 </motion.button>
@@ -576,7 +576,7 @@ export default function ProposalsPage() {
       case "approved":
         return "bg-emerald-500/15 text-emerald-300 border-emerald-500/35"
       case "submitted":
-        return "bg-blue-500/15 text-blue-300 border-blue-500/35"
+        return "bg-tile/20 text-[#9fd4cf] border-tile/35"
       case "rejected":
         return "bg-red-500/15 text-red-300 border-red-500/35"
       case "in_review":
@@ -626,34 +626,27 @@ export default function ProposalsPage() {
 
   return (
     <MemberLayout>
-      <div className="relative z-10 w-full max-w-5xl mx-auto pb-20 space-y-12 mt-4 md:mt-6">
-        {/* Header */}
-        <motion.div
-           initial={{ opacity: 0, y: -20 }}
-           animate={{ opacity: 1, y: 0 }}
-           className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8"
-        >
-           <div>
-              <div className="flex items-center gap-3 mb-2">
-                 <div className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-                 <span className="text-[10px] text-white/40 font-black uppercase tracking-[0.4em]">Ideas</span>
-              </div>
-              <h1 className="text-5xl font-black text-white tracking-tighter uppercase mb-2 flex items-center gap-3" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                 <Lightbulb className="w-10 h-10 text-amber-500" />
-                 My <span className="text-amber-500">ideas</span>
-              </h1>
-              <p className="text-white/40 font-medium tracking-widest uppercase text-xs">Share your ideas, events, and initiatives with the team</p>
-           </div>
-           
-           <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={handleOpenForm}
-              className="h-12 px-6 bg-amber-500 hover:bg-amber-600 text-black rounded-xl font-black uppercase tracking-widest text-[10px] shadow-xl shadow-amber-500/20 flex items-center gap-2"
-           >
-              <Plus className="w-4 h-4" /> New idea
-           </motion.button>
-        </motion.div>
+      <div className="relative z-10 mx-auto w-full max-w-5xl space-y-8 pb-20">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1
+              className="text-3xl font-semibold tracking-tight text-jasmine sm:text-4xl"
+              style={{ fontFamily: "Fraunces, serif" }}
+            >
+              My ideas
+            </h1>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-jasmine/55">
+              Share an idea with your club. Keep it clear — what, why, and how it helps.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleOpenForm}
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-pomegranate px-5 text-sm font-semibold text-jasmine transition hover:bg-pomegranate/90"
+          >
+            <Plus className="h-4 w-4" /> New idea
+          </button>
+        </div>
 
             {/* Form Modal */}
             <AnimatePresence>
@@ -672,11 +665,11 @@ export default function ProposalsPage() {
                     onClick={(e) => e.stopPropagation()}
                     className="w-full max-w-[min(96vw,56rem)] my-6 rounded-2xl border border-white/10 bg-[#08080c] shadow-2xl shadow-black/50 overflow-hidden"
                   >
-                    <div className="border-b border-white/[0.08] px-6 py-5 sm:px-8 sm:py-6 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 bg-gradient-to-r from-amber-500/10 via-transparent to-blue-500/10">
+                    <div className="flex flex-col gap-4 border-b border-jasmine/10 bg-gradient-to-r from-saffron/10 via-transparent to-tile/10 px-6 py-5 sm:flex-row sm:items-start sm:justify-between sm:px-8 sm:py-6">
                       <div>
-                        <p className="text-[10px] font-black uppercase tracking-[0.25em] text-amber-400/90 mb-1">New submission</p>
-                        <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                          Proposal
+                        <p className="mb-1 text-xs text-saffron">New idea</p>
+                        <h2 className="text-2xl font-semibold tracking-tight text-jasmine sm:text-3xl" style={{ fontFamily: "Fraunces, serif" }}>
+                          Share with your club
                         </h2>
                         <p className="text-white/45 text-sm mt-1 max-w-xl">
                           Explain your idea in your own words, then add SWOT and SMART so HR can review fairly.
@@ -1079,7 +1072,7 @@ export default function ProposalsPage() {
                       {getStatusIcon(selectedProposal.status)}
                       {selectedProposal.status.replace("_", " ").toUpperCase()}
                     </Badge>
-                    <Badge className="flex items-center gap-1 px-3 py-1.5 border-none bg-blue-500/10 text-blue-400 font-bold text-[10px] uppercase tracking-widest">
+                    <Badge className="flex items-center gap-1 px-3 py-1.5 border-none bg-tile/10 text-[#9fd4cf] font-bold text-[10px]">
                       {getVisibilityIcon(selectedProposal.visibility)}
                       {selectedProposal.visibility === "PRIVATE"
                         ? "Private"

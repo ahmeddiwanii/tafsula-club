@@ -90,6 +90,8 @@ model user {
   name        String
   email       String    @unique(map: "User_email_key")
   password    String
+  /// Private join ID (e.g. TAF-XXXXXXXX). Only the owner should see/share it.
+  memberCode  String?   @unique
   role        user_role @default(REGULAR_USER)
   avatarId    Int       @default(0)
   memberStatus member_status @default(ACCEPTED)
@@ -192,6 +194,7 @@ model profile {
   headline                String?
   bio                     String?   @db.Text
   location                String?
+  phone                   String?
   roleTitle               String?
   experienceJson          Json?
   skillsJson              Json?
@@ -531,6 +534,11 @@ model event {
   // Location (for in-person events)
   location            String?  @db.Text
   venue               String?  @db.Text
+
+  // GPS geofence (seeded from the first check-ins)
+  geofenceLat         Float?
+  geofenceLng         Float?
+  geofenceRadiusM     Float?
   
   // QR Code & Attendance
   qrCodeUrl           String?  @db.Text
@@ -613,6 +621,10 @@ model eventRegistration {
   
   // NEW: Request Flow
   preferredTeamId String? // Member requests a specific team
+
+  // Registration formulaire snapshot
+  phone           String?
+  notes           String?  @db.Text
   
   appliedAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
@@ -631,9 +643,13 @@ model eventAttendance {
   userId          String
   
   // Attendance Status
-  status          String   @default("NOT_ATTENDED") // ATTENDED, NOT_ATTENDED, PARTIAL
+  status          String   @default("NOT_ATTENDED") // ATTENDED, NOT_ATTENDED, EXCUSED, PARTIAL
   checkInTime     DateTime?
   checkOutTime    DateTime?
+
+  // Exact GPS at check-in
+  checkInLat      Float?
+  checkInLng      Float?
   
   // QR Code Scanning
   scannedAt       DateTime?
@@ -989,7 +1005,11 @@ model collaborationRequest {
   @@index([status])
 }
 
-// Contact Management for networking
+// Contact Management for networking (club address book)
+// visibility:
+//   PRIVATE  — only the member who added it (+ HR can still manage)
+//   ORG      — bureau/HR only (organization network)
+//   MEMBERS  — visible to all accepted members of the club ("public" in-club)
 model contact {
   id           String   @id @default(cuid())
   organizationId    String
@@ -1002,7 +1022,9 @@ model contact {
   howMet       String?
   tags         Json?
   addedById    String
+  /// @deprecated Prefer `visibility`. Kept true when visibility is ORG or MEMBERS.
   isGeneral    Boolean  @default(false)
+  visibility   String   @default("PRIVATE") // PRIVATE | ORG | MEMBERS
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -1011,6 +1033,7 @@ model contact {
 
   @@index([organizationId])
   @@index([addedById])
+  @@index([organizationId, visibility])
 }
 
 // Feature access delegation

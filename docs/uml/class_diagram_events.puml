@@ -1,0 +1,168 @@
+@startuml class_diagram_events
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam linetype ortho
+
+title Tafsula — Class Diagram (Events module)
+
+class Organization {
+  +id: String
+  +name: String
+}
+
+class User {
+  +id: String
+  +email: String
+  +role: user_role
+  +organizationId: String?
+}
+
+class Event {
+  +id: String
+  +organizationId: String
+  +title: String
+  +description: String?
+  +type: String
+  +format: String
+  +price: Float
+  +currency: String
+  +visibility: String
+  +isApprovalRequired: Boolean
+  +maxParticipants: Int?
+  +status: String
+  +startAt: DateTime
+  +endAt: DateTime?
+  +location: String?
+  +venue: String?
+  +qrCodeUrl: String?
+  +posterUrl: String?
+  +galleryImagesJson: Json?
+  +summary: String?
+  +tags: Json?
+  +relatedProjectId: String?
+  +createdById: String
+}
+
+class EventRegistration {
+  +id: String
+  +eventId: String
+  +userId: String
+  +status: String
+  +approvedAt: DateTime?
+  +paymentStatus: String
+  +ticketId: String?
+  +preferredTeamId: String?
+  +appliedAt: DateTime
+}
+
+class EventAttendance {
+  +id: String
+  +eventId: String
+  +userId: String
+  +status: String
+  +checkInTime: DateTime?
+  +scannedAt: DateTime?
+  +scannerUserId: String?
+  +pointsAwarded: Float
+  +durationMinutes: Int?
+}
+
+class EventApprovalRequest {
+  +id: String
+  +eventId: String
+  +userId: String
+  +status: String
+  +rejectionReason: String?
+  +approvedBy: String?
+  +requestedAt: DateTime
+}
+
+class EventQRCode {
+  +id: String
+  +eventId: String
+  +code: String {unique}
+  +qrImageUrl: String?
+  +totalScans: Int
+}
+
+class EventFeedback {
+  +id: String
+  +eventId: String
+  +userId: String
+  +rating: Int?
+  +comment: String?
+  +isAnonymous: Boolean
+}
+
+class EventDirector {
+  +id: String
+  +eventId: String
+  +userId: String
+}
+
+class UserEventStats {
+  +id: String
+  +userId: String
+  +organizationId: String
+  +totalEventsJoined: Int
+  +totalAttended: Int
+  +totalHoursAttended: Float
+}
+
+class MemberCredit {
+  +id: String
+  +userId: String
+  +organizationId: String
+  +totalCredits: Float
+  +creditsJson: Json?
+  +tasksCompleted: Int
+  +tasksApproved: Int
+}
+
+class EventRegistrationAPI <<route /api/events/[id]/register>> {
+  +POST(req): RegistrationResult
+  +DELETE(req): void
+  +GET(req): RegistrationStatus
+}
+
+class CreditsService <<library lib/credits.ts>> {
+  +updateMemberCredits(userId, organizationId, credits, reason, meta?): MemberCredit
+}
+
+class EmailService <<library lib/email.ts>> {
+  +sendEventRegistrationEmail(...): Promise
+  +sendEventRegistrationHrNotice(...): Promise
+}
+
+Organization "1" *-- "0..*" Event : owns
+User "1" --> "0..*" Event : creates
+Event "1" *-- "0..*" EventRegistration
+Event "1" *-- "0..*" EventAttendance
+Event "1" *-- "0..*" EventApprovalRequest
+Event "1" *-- "0..*" EventQRCode
+Event "1" *-- "0..*" EventFeedback
+Event "1" o-- "0..*" EventDirector
+User "1" -- "0..*" EventRegistration
+User "1" -- "0..*" EventAttendance
+User "1" -- "0..*" EventFeedback
+Organization "1" o-- "0..*" UserEventStats
+User "1" o-- "0..*" UserEventStats
+Organization "1" o-- "0..*" MemberCredit
+User "1" o-- "0..*" MemberCredit
+
+EventRegistrationAPI ..> Event : reads
+EventRegistrationAPI ..> EventRegistration : creates
+EventRegistrationAPI ..> EventApprovalRequest : optional
+EventRegistrationAPI ..> EmailService : notify
+EventRegistrationAPI ..> User : load registrant / HR
+CreditsService ..> MemberCredit : upsert ledger
+
+note bottom of Event
+  visibility ∈ {PUBLIC, ORG_ONLY,
+  MEMBERS_ONLY, PRIVATE}
+  status ∈ {UPCOMING, ONGOING,
+  COMPLETED, CANCELLED}
+end note
+
+@enduml

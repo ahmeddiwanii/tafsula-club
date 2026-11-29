@@ -21,12 +21,14 @@ const iconMap: Record<string, any> = {
 
 export function KPICard({ iconName, label, value, sub, color }: { iconName: string; label: string; value: number; sub: string; color: string }) {
   const themes: Record<string, { icon: string; border: string; glow: string; bar: string }> = {
-    blue: { icon: "text-indigo-600", border: "border-indigo-100", glow: "from-indigo-50 to-white", bar: "bg-indigo-500" },
+    tile: { icon: "text-[#1F5C57]", border: "border-[#1F5C57]/15", glow: "from-[#1F5C57]/5 to-white", bar: "bg-[#1F5C57]" },
+    night: { icon: "text-[#243056]", border: "border-[#243056]/15", glow: "from-[#243056]/5 to-white", bar: "bg-[#243056]" },
     emerald: { icon: "text-teal-600", border: "border-teal-100", glow: "from-teal-50 to-white", bar: "bg-teal-500" },
-    purple: { icon: "text-violet-600", border: "border-violet-100", glow: "from-violet-50 to-white", bar: "bg-violet-500" },
-    amber: { icon: "text-amber-600", border: "border-amber-100", glow: "from-amber-50 to-white", bar: "bg-amber-500" },
+    amber: { icon: "text-[#C9891A]", border: "border-[#C9891A]/20", glow: "from-amber-50 to-white", bar: "bg-[#C9891A]" },
+    blue: { icon: "text-[#1F5C57]", border: "border-[#1F5C57]/15", glow: "from-[#1F5C57]/5 to-white", bar: "bg-[#1F5C57]" },
+    purple: { icon: "text-[#243056]", border: "border-[#243056]/15", glow: "from-[#243056]/5 to-white", bar: "bg-[#243056]" },
   }
-  const theme = themes[color] || themes.blue
+  const theme = themes[color] || themes.tile
   const Icon = iconMap[iconName] || Users
 
   return (

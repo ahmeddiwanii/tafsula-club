@@ -31,7 +31,7 @@ export default async function AdminProjectsPage() {
     <AdminLayout role={userRole}>
       <div className="flex flex-col gap-6">
         <div className="flex items-center justify-between">
-          <h1 className="text-3xl font-bold tracking-tight text-white mb-1" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>All Projects</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-white mb-1" style={{ fontFamily: "Fraunces, serif" }}>All Projects</h1>
         </div>
 
         <Card className="bg-[#0a0a0f] border-white/5">

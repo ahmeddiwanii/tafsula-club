@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "Tafsula",
+    "slug": "tafsula",
+    "scheme": "tafsula",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#EFE6D6"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "org.tafsula.app",
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
+      }
+    },
+    "android": {
+      "package": "org.tafsula.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#EFE6D6"
+      },
+      "permissions": [
+        "INTERNET"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-asset",
+      "expo-font"
+    ],
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "9bd32f7c-74c6-46fc-b300-687bb49ddfc5"
+      }
+    },
+    "owner": "ahmeddiwanii"
+  }
+}

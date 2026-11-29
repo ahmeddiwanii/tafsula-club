@@ -41,6 +41,8 @@ interface Registration {
   userId: string
   eventId: string
   status: string
+  phone?: string | null
+  notes?: string | null
   appliedAt: string
   approvedAt?: string
   user: {
@@ -49,6 +51,7 @@ interface Registration {
     email: string
     profile?: {
       headline?: string
+      phone?: string | null
     }
   }
 }
@@ -135,11 +138,15 @@ export function HREventRegistrations({ eventId, eventTitle, eventStartAt }: Even
     }
   }
 
+  const phoneOf = (reg: Registration) =>
+    reg.phone || reg.user.profile?.phone || ""
+
   const handleExportCSV = () => {
-    const headers = ["Name", "Email", "Headline", "Status", "Applied At", "Approved At"]
+    const headers = ["Name", "Email", "Phone", "Headline", "Status", "Applied At", "Approved At"]
     const rows = registrations.map(reg => [
       reg.user.name,
       reg.user.email,
+      phoneOf(reg) || "N/A",
       reg.user.profile?.headline || "N/A",
       reg.status,
       new Date(reg.appliedAt).toLocaleDateString(),
@@ -159,6 +166,20 @@ export function HREventRegistrations({ eventId, eventTitle, eventStartAt }: Even
     a.click()
     window.URL.revokeObjectURL(url)
     document.body.removeChild(a)
+  }
+
+  const handleSendEmail = () => {
+    const emails = registrations
+      .filter((r) => r.status === "APPROVED" || r.status === "REGISTERED")
+      .map((r) => r.user.email)
+      .filter(Boolean)
+    const unique = [...new Set(emails)]
+    if (!unique.length) return
+    // Gmail compose with everyone in BCC (avoids Reply-All spam)
+    const subject = encodeURIComponent(`${eventTitle} — update`)
+    const body = encodeURIComponent(`Hi everyone,\n\n`)
+    const gmail = `https://mail.google.com/mail/?view=cm&fs=1&bcc=${encodeURIComponent(unique.join(","))}&su=${subject}&body=${body}`
+    window.open(gmail, "_blank", "noopener,noreferrer")
   }
 
   const approvedCount = registrations.filter(r => r.status === "APPROVED").length
@@ -218,10 +239,16 @@ export function HREventRegistrations({ eventId, eventTitle, eventStartAt }: Even
               </CardTitle>
               <CardDescription>{eventTitle}</CardDescription>
             </div>
-            <Button onClick={handleExportCSV} variant="outline" size="sm">
-              <Download className="w-4 h-4 mr-2" />
-              Export CSV
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button onClick={handleSendEmail} variant="outline" size="sm" disabled={!registrations.length}>
+                <Mail className="w-4 h-4 mr-2" />
+                Send email
+              </Button>
+              <Button onClick={handleExportCSV} variant="outline" size="sm">
+                <Download className="w-4 h-4 mr-2" />
+                Export CSV
+              </Button>
+            </div>
           </div>
         </CardHeader>
       </Card>
@@ -306,6 +333,7 @@ export function HREventRegistrations({ eventId, eventTitle, eventStartAt }: Even
                   <TableRow className="bg-gray-50">
                     <TableHead>Name</TableHead>
                     <TableHead>Email</TableHead>
+                    <TableHead>Phone</TableHead>
                     <TableHead>Headline</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Applied</TableHead>
@@ -323,6 +351,9 @@ export function HREventRegistrations({ eventId, eventTitle, eventStartAt }: Even
                     >
                       <TableCell className="font-medium">{registration.user.name}</TableCell>
                       <TableCell className="text-sm text-gray-600">{registration.user.email}</TableCell>
+                      <TableCell className="text-sm text-gray-600">
+                        {phoneOf(registration) || "—"}
+                      </TableCell>
                       <TableCell className="text-sm text-gray-600">
                         {registration.user.profile?.headline || "—"}
                       </TableCell>

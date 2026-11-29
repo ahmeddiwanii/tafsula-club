@@ -1,0 +1,73 @@
+@startuml class_diagram_contacts
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam linetype ortho
+
+title Tafsula — Class Diagram (Networking contacts)
+
+enum contact_visibility {
+  PRIVATE
+  ORG
+  MEMBERS
+}
+
+class Organization {
+  +id: String
+  +name: String
+}
+
+class User {
+  +id: String
+  +name: String
+  +email: String
+  +role: user_role
+  +organizationId: String?
+}
+
+class Contact {
+  +id: String
+  +organizationId: String
+  +name: String
+  +email: String?
+  +phone: String?
+  +organization: String?
+  +role: String?
+  +description: String?
+  +howMet: String?
+  +tags: Json?
+  +addedById: String
+  +isGeneral: Boolean
+  +visibility: contact_visibility
+  +createdAt: DateTime
+  +updatedAt: DateTime
+  --
+  PRIVATE: adder (+ HR manage)
+  ORG: bureau/HR only
+  MEMBERS: all accepted members
+}
+
+class ContactsAPI <<route /api/contacts>> {
+  +GET(search?, visibility?, addedById?)
+  +POST(payload)
+  +PATCH(id, payload)
+  +DELETE(id)
+  --
+  Members create PRIVATE only.
+  HR sets ORG or MEMBERS visibility.
+}
+
+Organization "1" o-- "0..*" Contact : parentOrganization
+User "1" o-- "0..*" Contact : addedBy
+ContactsAPI ..> Contact : CRUD
+ContactsAPI ..> User : session scope
+
+note right of Contact
+  Used as a club networking book:
+  members capture useful people;
+  HR decides whether the contact
+  stays bureau-only or is shared
+  with the whole club.
+end note
+
+@enduml

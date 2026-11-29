@@ -12,6 +12,7 @@ type L = {
   heroSub: string
   ctaPrimary: string
   ctaSecondary: string
+  ctaEvents: string
   ctaWatch: string
   stats: { n: string; l: string }[]
   roomsKicker: string
@@ -58,6 +59,7 @@ export const landingCopy: Record<Locale, L> = {
       "Tafsula is where young people in Tunisia find clubs, events, and real work — then put that work on a profile that travels with them. Clubs are the houses. Youth are the reason the lights are on.",
     ctaPrimary: "Find your door",
     ctaSecondary: "I run a club",
+    ctaEvents: "Browse events",
     ctaWatch: "Watch how it works",
     stats: [
       { n: "Youth", l: "First audience, always" },
@@ -74,8 +76,8 @@ export const landingCopy: Record<Locale, L> = {
         title: "Walk in looking for a chance",
         body: "Stop hunting ten WhatsApp groups. Discover a club, register for a night, join a team, finish something you can point to.",
         bullets: ["A public map of clubs & events", "Work that becomes points and proof", "A profile that shows what you actually did"],
-        cta: "Start looking →",
-        href: "/organizations",
+        cta: "Browse events →",
+        href: "/events",
       },
       {
         kicker: "Bureau",
@@ -146,6 +148,7 @@ export const landingCopy: Record<Locale, L> = {
       "Tafsula, c’est là où la jeunesse trouve des clubs, des événements, du vrai travail — et pose ce travail sur un profil qui voyage avec elle. Les clubs sont les maisons. La jeunesse est la raison pour laquelle la lumière est allumée.",
     ctaPrimary: "Trouver ma porte",
     ctaSecondary: "Je tiens un club",
+    ctaEvents: "Voir les événements",
     ctaWatch: "Voir comment ça marche",
     stats: [
       { n: "Jeunesse", l: "Le public premier" },
@@ -162,8 +165,8 @@ export const landingCopy: Record<Locale, L> = {
         title: "Entrer pour une chance",
         body: "Arrête de chasser dix WhatsApp. Trouve un club, inscris-toi à une soirée, rejoins une équipe, finis quelque chose que tu peux montrer.",
         bullets: ["Une carte publique des clubs et des nuits", "Un travail qui devient des points et une preuve", "Un profil de ce que tu as vraiment fait"],
-        cta: "Commencer à chercher →",
-        href: "/organizations",
+        cta: "Voir les événements →",
+        href: "/events",
       },
       {
         kicker: "Bureau",
@@ -234,6 +237,7 @@ export const landingCopy: Record<Locale, L> = {
       "تفسولة حيث يجد الشباب نوادي وفعاليات وعملًا حقيقيًا — ثم يضعون هذا العمل في ملف يسافر معهم. النوادي بيوت. الشباب سبب إضاءة الأنوار.",
     ctaPrimary: "اعثر على بابك",
     ctaSecondary: "أدير ناديًا",
+    ctaEvents: "تصفح الفعاليات",
     ctaWatch: "شاهد كيف يعمل",
     stats: [
       { n: "شباب", l: "الجمهور الأول" },
@@ -250,8 +254,8 @@ export const landingCopy: Record<Locale, L> = {
         title: "ادخل تبحث عن فرصة",
         body: "كفّ عن مطاردة عشر مجموعات واتساب. اكتشف ناديًا، سجّل في ليلة، انضم لفريق، أنجز ما تستطيع الإشارة إليه.",
         bullets: ["خريطة عامة للنوادي والليالي", "عمل يصبح نقاطًا وبرهانًا", "ملف بما فعلت فعلًا"],
-        cta: "ابدأ البحث ←",
-        href: "/organizations",
+        cta: "تصفح الفعاليات ←",
+        href: "/events",
       },
       {
         kicker: "المكتب",

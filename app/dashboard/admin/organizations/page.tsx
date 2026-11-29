@@ -64,7 +64,7 @@ export default function OrganizationsPage() {
     return (
       <AdminLayout role={userRole}>
         <div className="flex justify-center items-center h-[60vh]">
-          <div className="w-12 h-12 border-4 border-purple-500/30 border-t-purple-500 rounded-full animate-spin" />
+          <div className="w-12 h-12 border-4 border-pomegranate/20 border-t-pomegranate rounded-full animate-spin" />
         </div>
       </AdminLayout>
     )
@@ -85,14 +85,14 @@ export default function OrganizationsPage() {
       <div className="flex flex-col gap-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-white mb-1" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+            <h1 className="text-3xl font-bold tracking-tight text-white mb-1" style={{ fontFamily: "Fraunces, serif" }}>
               Organizations
             </h1>
             <p className="text-white/50 text-sm">Manage all clubs, NGOs, and teams on the platform.</p>
           </div>
-          <Button asChild className="bg-gradient-to-r from-purple-500 to-fuchsia-500 hover:from-purple-600 hover:to-fuchsia-600 text-white border-0">
+          <Button asChild className="bg-pomegranate hover:bg-pomegranate/90 text-jasmine border-0">
             <Link href="/dashboard/admin/organizations/new">
-              <Plus className="w-4 h-4 mr-2" /> Add Organization
+              <Plus className="w-4 h-4 mr-2" /> Create club
             </Link>
           </Button>
         </div>

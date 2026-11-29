@@ -1,0 +1,15 @@
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+Youth clubs and student organizations typically rely on a fragmented set of tools -- spreadsheets, chat groups, and paper forms -- to manage membership, events, and internal operations. This lack of a unified system makes recruitment, event management, and member engagement inefficient and difficult to track.
+
+This report presents \textbf{Tafsula}, a multi-tenant web platform designed as a ``club operating system'' for youth organizations, with a Tunisia-first focus. Tafsula allows the public to discover clubs and events, lets individuals request membership through configurable recruitment forms, and provides club bureaus (HR teams) with a complete toolkit to manage members, teams, tasks, events (including QR-based attendance), a points/credit system, and internal communication. A platform administration layer oversees club creation and cross-organization governance.
+
+The system was built as a full-stack \textbf{Next.js 15} application using the App Router, written in \textbf{TypeScript}, with \textbf{PostgreSQL} as the database accessed through \textbf{Prisma ORM}, and \textbf{NextAuth} for authentication with JWT-based sessions. The project follows a \textbf{modular monolith} architecture, where business logic is organized into API route handlers and shared library modules rather than a classic layered controller/service/repository structure.
+
+The development process was organized using an \textbf{Agile/Scrum methodology}, structured into successive sprints covering authentication and identity, club membership and recruitment, the events module, teams and task management, and the points/notification system. This report details the context, requirements analysis, system design (use case, class, and sequence diagrams), sprint-based implementation process, and validation of the Tafsula platform, before concluding with its limitations and perspectives for future work.
+
+\vspace{0.5cm}
+\noindent\textbf{Keywords:} Web platform, Next.js, Prisma, PostgreSQL, Role-Based Access Control, Agile/Scrum, UML, Multi-tenant architecture, Club management.
+
+\clearpage

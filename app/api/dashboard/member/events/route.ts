@@ -2,43 +2,69 @@ import { getAuthSession } from "@/lib/request-auth"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/db"
 
+/**
+ * Events a member can discover for their active club (+ public ones).
+ * Prefer the member's organization; don't hide club events just because
+ * seed data marked them COMPLETED when the date passed.
+ */
 export async function GET() {
   try {
     const session = await getAuthSession()
-    if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
 
-    // Fetch upcoming events that are ORG_ONLY or PUBLIC
+    const organizationId = session.user.organizationId
+    if (!organizationId) {
+      return NextResponse.json({ events: [] })
+    }
+
+    const now = new Date()
+    const recentPast = new Date(now.getTime() - 1000 * 60 * 60 * 24 * 14) // 14 days
+
     const events = await prisma.event.findMany({
       where: {
+        organizationId,
+        status: { not: "CANCELLED" },
         OR: [
-          { visibility: "ORG_ONLY", organizationId: session.user.organizationId },
-          { visibility: "PUBLIC" }
+          { visibility: { in: ["PUBLIC", "ORG_ONLY", "MEMBERS_ONLY"] } },
         ],
-        status: "UPCOMING"
+        startAt: { gte: recentPast },
       },
       select: {
-          id: true,
-          title: true,
-          startAt: true,
-          location: true,
-          type: true,
-          registrations: {
-              where: { userId: session.user.id },
-              select: { id: true }
-          }
+        id: true,
+        title: true,
+        startAt: true,
+        location: true,
+        type: true,
+        status: true,
+        visibility: true,
+        registrations: {
+          where: { userId: session.user.id },
+          select: { id: true },
+        },
       },
       orderBy: { startAt: "asc" },
-      take: 6
+      take: 12,
     })
 
-    const formattedEvents = events.map(e => ({
-        ...e,
-        isRegistered: e.registrations.length > 0,
-        registrations: undefined
-    }))
+    // Prefer upcoming first; if none, still return recent club events
+    const upcoming = events.filter((e) => e.startAt >= now)
+    const list = upcoming.length > 0 ? upcoming : events
 
-    return NextResponse.json({ events: formattedEvents })
+    return NextResponse.json({
+      events: list.map((e) => ({
+        id: e.id,
+        title: e.title,
+        startAt: e.startAt,
+        location: e.location,
+        type: e.type,
+        status: e.status,
+        isRegistered: e.registrations.length > 0,
+      })),
+    })
   } catch (error) {
-    return NextResponse.json({ error: "Discovery failed" }, { status: 500 })
+    console.error("[member/events]", error)
+    return NextResponse.json({ error: "Could not load events" }, { status: 500 })
   }
 }

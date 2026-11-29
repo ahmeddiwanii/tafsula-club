@@ -1,0 +1,37 @@
+\chapter{General Conclusion}
+
+\section*{Summary of Work Accomplished}
+\addcontentsline{toc}{section}{Summary of Work Accomplished}
+
+This integration project resulted in \textbf{Tafsula}, a functional, multi-tenant web platform addressing the real operational needs of youth clubs and student organizations. Over the course of seven sprints (plus focused follow-up increments), the platform grew from a bare Next.js project to a complete system covering identity and access control, club membership with a configurable recruitment workflow, an events module with fine-grained visibility rules and QR-based attendance, team and task management with an integrated points/credit system, a \textbf{networking contacts} book with bureau-controlled visibility (\texttt{ORG}/\texttt{MEMBERS}/\texttt{PRIVATE}), a \textbf{Gemini-powered home assistant} grounded on live catalog data, and a platform administration layer for cross-organization oversight.
+
+The project allowed the mobilization of a broad set of skills acquired throughout the Computer Systems Development curriculum: relational database design (Prisma/PostgreSQL), authentication and session security (NextAuth, JWT, bcrypt), full-stack web development (Next.js App Router, TypeScript, React), software architecture (modular monolith, multi-tenancy, role-based access control), UML modeling (use case, class, and sequence diagrams), and Agile project management (Scrum, sprint planning).
+
+\section{Limitations}
+
+Despite reaching a stable, demo-ready state, the current version of Tafsula has several limitations:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \textbf{No automated test suite}: validation relied on manual smoke testing rather than unit or end-to-end automated tests.
+    \item \textbf{API authorization could be further audited}: while every sensitive route checks the session and organization scope, a systematic security audit (e.g. against the OWASP Top 10) was not performed within the project timeline.
+    \item \textbf{Mobile support is API-only}: a dedicated native or cross-platform mobile client was not built; only the underlying REST endpoints exist.
+    \item \textbf{Legacy artifacts remain in the schema}: database tables related to the removed DISC assessment feature remain for backward compatibility but are no longer exposed in the product.
+\end{itemize}
+
+\section{Future Work}
+
+Several directions are identified to extend this project:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item Introduce an automated testing pipeline (unit tests for \texttt{lib/} helpers, integration tests for API routes, and end-to-end tests for critical journeys).
+    \item Conduct a systematic security audit of API authorization, particularly around multi-tenant data isolation.
+    \item Build a dedicated mobile application consuming the existing \texttt{app/api/mobile/*} endpoints.
+    \item Extend the analytics module (\texttt{/api/analytics}) with richer reporting for club bureaus and platform administrators.
+    \item Enrich the home assistant with optional signed-in context (e.g. ``am I registered for this event?'') while keeping anonymous grounding for visitors.
+    \item Fully remove the legacy DISC-related database tables once backward compatibility is no longer required.
+\end{itemize}
+
+\section*{Closing Remarks}
+\addcontentsline{toc}{section}{Closing Remarks}
+
+Beyond the technical deliverable, this project was a valuable opportunity to experience the full lifecycle of a real-world web application -- from requirements gathering to architecture, implementation, and validation -- within an Agile framework. It consolidated the author's technical skills while providing a concrete, usable platform that genuinely addresses a need observed in the youth-club community.

@@ -199,3 +199,44 @@ export async function PUT(
     );
   }
 }
+
+// HR: unassign one person from a task (does not delete the task)
+export async function DELETE(
+  _req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const session = await getAuthSession()
+    if (!session?.user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { email: session.user.email! },
+    })
+    if (!user || (user.role !== "HR" && user.role !== "SUPERADMIN")) {
+      return NextResponse.json({ error: "Only bureau can unassign" }, { status: 403 })
+    }
+
+    const { id } = await params
+    const assignment = await prisma.teamTaskAssignment.findUnique({
+      where: { id },
+      include: { task: { include: { team: true } } },
+    })
+    if (!assignment) {
+      return NextResponse.json({ error: "Assignment not found" }, { status: 404 })
+    }
+    if (
+      user.role !== "SUPERADMIN" &&
+      assignment.task.team.organizationId !== user.organizationId
+    ) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
+    }
+
+    await prisma.teamTaskAssignment.delete({ where: { id } })
+    return NextResponse.json({ success: true })
+  } catch (error) {
+    console.error("Error deleting assignment:", error)
+    return NextResponse.json({ error: "Failed to unassign" }, { status: 500 })
+  }
+}

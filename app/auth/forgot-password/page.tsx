@@ -38,7 +38,7 @@ export default function ForgotPasswordPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#0f1c2e] px-4">
       <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.03] p-8 text-white">
-        <h1 className="text-2xl font-bold" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+        <h1 className="text-2xl font-semibold text-soot" style={{ fontFamily: "Fraunces, serif" }}>
           Forgot password
         </h1>
         <p className="mt-2 text-sm text-white/50">

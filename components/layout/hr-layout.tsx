@@ -18,13 +18,13 @@ import {
   Menu,
   MessageSquareText,
   Settings2,
-  Sparkles,
   UsersRound,
   X,
 } from "lucide-react"
 import { UserAvatar } from "../user-avatar"
 import { OnboardingTour } from "@/components/onboarding-tour"
 import { LogoWordmark } from "@/components/brand/logo"
+import { OrgSwitcher } from "@/components/org-switcher"
 
 interface HRLayoutProps {
   children: ReactNode
@@ -38,7 +38,6 @@ const navigation = [
     items: [
       { label: "Dashboard", href: "/dashboard/hr", icon: LayoutDashboard },
       { label: "Club news", href: "/dashboard/hr/home", icon: MessageSquareText },
-      { label: "Story Studio", href: "/dashboard/hr/story-studio", icon: Sparkles },
     ],
   },
   {
@@ -57,6 +56,7 @@ const navigation = [
       { label: "Tasks", href: "/dashboard/hr/tasks", icon: ClipboardCheck },
       { label: "Events", href: "/dashboard/hr/events", icon: CalendarDays },
       { label: "Ideas", href: "/dashboard/hr/proposals", icon: Lightbulb },
+      { label: "Contacts", href: "/dashboard/hr/contacts", icon: UsersRound },
     ],
   },
   {
@@ -144,7 +144,7 @@ function HRLayoutFrame({
             ))
 
   return (
-    <div className="hr-workspace min-h-screen bg-[#f5f4ef] text-slate-800">
+    <div className="hr-workspace min-h-screen bg-white text-soot">
       <OnboardingTour role="hr" />
       <a
         href="#hr-main-content"
@@ -238,7 +238,7 @@ function HRLayoutFrame({
               <p className="truncate text-xs font-semibold text-white">
                 {session?.user?.name || "Workspace user"}
               </p>
-              <p className="truncate text-[11px] text-[#91a59a]">HR administrator</p>
+              <p className="truncate text-[11px] text-[#91a59a]">Bureau lead</p>
             </div>
           </div>
           <button
@@ -253,36 +253,36 @@ function HRLayoutFrame({
       </aside>
 
       <div className="min-h-screen md:pl-[264px]">
-        <header className="sticky top-0 z-30 border-b border-[#e7e5dc] bg-[#fbfaf7]/90 backdrop-blur-xl">
+        <header className="sticky top-0 z-30 border-b border-soot/10 bg-white/95 backdrop-blur-xl">
           <div className="flex h-[76px] items-center justify-between gap-4 px-4 sm:px-7">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
                 aria-label="Open navigation"
                 aria-expanded={mobileNavOpen}
-                className="rounded-xl border border-[#deddd3] p-2 text-[#53635a] hover:bg-white md:hidden"
+                className="rounded-xl border border-soot/10 p-2 text-soot/60 hover:bg-jasmine md:hidden"
                 onClick={() => setMobileNavOpen(true)}
               >
                 <Menu className="h-5 w-5" />
               </button>
               <div className="min-w-0">
-                <div className="hidden items-center gap-2 text-[11px] font-medium text-[#8b938a] sm:flex">
-                  <span>PEOPLE OPERATIONS</span>
+                <div className="hidden items-center gap-2 text-[11px] font-medium text-soot/45 sm:flex">
+                  <span>Bureau</span>
                   <ChevronRight className="h-3 w-3" />
-                  <span className="truncate text-[#57635a]">{activeOrganization}</span>
+                  <span className="truncate text-soot/65">{activeOrganization}</span>
                 </div>
-                <h1 className="truncate text-lg font-semibold tracking-tight text-[#1e302d]">
+                <h1 className="truncate text-lg font-semibold tracking-tight text-soot">
                   {pageTitle}
                 </h1>
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-              <span className="hidden text-xs font-medium text-[#737c74] lg:inline">
-                People operations
-              </span>
+              <div className="hidden min-w-0 sm:block">
+                <OrgSwitcher variant="light" />
+              </div>
               <Link
                 href="/dashboard/hr/events/new"
-                className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#203b36] px-3 text-xs font-semibold text-white shadow-sm shadow-[#203b36]/20 transition-colors hover:bg-[#2d5148] sm:px-4 sm:text-sm"
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-pomegranate px-3 text-xs font-semibold text-jasmine shadow-sm transition-colors hover:bg-pomegranate/90 sm:px-4 sm:text-sm"
               >
                 <CalendarDays className="h-4 w-4" />
                 <span className="hidden sm:inline">Create event</span>
@@ -291,7 +291,7 @@ function HRLayoutFrame({
               <Link
                 href="/dashboard/hr/organization"
                 aria-label="Organization profile"
-                className="hidden rounded-xl border border-[#deddd3] p-2 text-[#637168] transition-colors hover:bg-white sm:inline-flex"
+                className="hidden rounded-xl border border-soot/10 p-2 text-soot/55 transition-colors hover:bg-jasmine sm:inline-flex"
               >
                 <Building2 className="h-4 w-4" />
               </Link>
@@ -301,7 +301,7 @@ function HRLayoutFrame({
 
         <main
           id="hr-main-content"
-          className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-7 sm:py-8"
+          className="mx-auto w-full max-w-[1600px] bg-white px-4 py-6 sm:px-7 sm:py-8"
         >
           {children}
         </main>

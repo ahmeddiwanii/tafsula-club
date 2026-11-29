@@ -6,11 +6,15 @@ import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 
 import MemberLayout from "../../../../components/layout/member-layout"
-import { Button } from "../../../../components/ui/button"
 import { Input } from "../../../../components/ui/input"
 import { Textarea } from "../../../../components/ui/textarea"
-import { motion } from "framer-motion"
-import { Shield, Save, User, Briefcase, Plus, Trash2, Zap, ChevronRight } from "lucide-react"
+import {
+  MemberButton,
+  MemberPageHeader,
+  MemberPanel,
+  MemberSectionTitle,
+} from "@/components/member/ui"
+import { Save, Plus, Trash2, Zap, ChevronRight, Copy, Check, KeyRound } from "lucide-react"
 
 type ExperienceItem = {
   company: string
@@ -31,6 +35,8 @@ export default function MemberProfilePage() {
   ])
   const [skillsText, setSkillsText] = useState("")
   const [saving, setSaving] = useState(false)
+  const [memberCode, setMemberCode] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     if (status === "unauthenticated") router.push("/auth/login")
@@ -71,6 +77,19 @@ export default function MemberProfilePage() {
     setRoleTitle(data.profile?.roleTitle || "")
     setExperiences(parseExperience(data.profile?.experienceJson))
     setSkillsText(parseSkills(data.profile?.skillsJson))
+    setMemberCode(data.user?.memberCode || null)
+  }
+
+  const copyMemberCode = async () => {
+    if (!memberCode) return
+    try {
+      await navigator.clipboard.writeText(memberCode)
+      setCopied(true)
+      toast.success("Private ID copied")
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      toast.error("Could not copy")
+    }
   }
 
   const saveProfile = async () => {
@@ -119,108 +138,78 @@ export default function MemberProfilePage() {
   return (
     <MemberLayout>
       <div className="relative z-10 mx-auto w-full max-w-5xl space-y-6 pb-12">
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="flex flex-col justify-between gap-4 md:flex-row md:items-end"
-        >
-          <div>
-            <h1 className="mb-2 text-3xl font-semibold tracking-tight text-[#F7F3EA] sm:text-4xl">
-              My profile
-            </h1>
-            <p className="flex items-center gap-2 text-sm text-[#F7F3EA]/55">
-              <User className="h-4 w-4" /> Who you are in the club
-            </p>
-          </div>
-          <Button
-            onClick={saveProfile}
-            disabled={saving}
-            className="h-11 w-full rounded-xl bg-blue-600 text-sm font-semibold text-white hover:bg-blue-700 sm:w-auto"
-          >
-            {saving ? (
-              "Saving…"
-            ) : (
-              <>
-                <Save className="mr-2 h-4 w-4" /> Save profile
-              </>
-            )}
-          </Button>
-        </motion.div>
+        <MemberPageHeader
+          title="My profile"
+          subtitle="Who you are in the club — keep it simple and clear."
+          action={
+            <MemberButton onClick={saveProfile} disabled={saving}>
+              <Save className="h-4 w-4" />
+              {saving ? "Saving…" : "Save profile"}
+            </MemberButton>
+          }
+        />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 shadow-xl sm:p-8"
-            >
-              <h2 className="mb-6 flex items-center gap-2 border-b border-white/10 pb-4 text-sm font-semibold uppercase tracking-wider text-[#F7F3EA]">
-                <Shield className="h-4 w-4 text-blue-400" /> Basic info
-              </h2>
+            <MemberPanel padding="lg">
+              <MemberSectionTitle title="Basic info" />
               <div className="space-y-5">
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                   <div className="space-y-2">
-                    <label className="text-xs font-medium text-[#F7F3EA]/55">Headline</label>
+                    <label className="text-xs font-medium text-jasmine/55">Headline</label>
                     <Input
                       value={headline}
                       onChange={(e) => setHeadline(e.target.value)}
-                      className="h-11 rounded-xl border-white/10 bg-white/5 text-[#F7F3EA]"
+                      className="h-11 rounded-xl border-jasmine/10 bg-jasmine/[0.04] text-jasmine"
                       placeholder="What you do in one short line"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-xs font-medium text-[#F7F3EA]/55">Role title</label>
+                    <label className="text-xs font-medium text-jasmine/55">Role title</label>
                     <Input
                       value={roleTitle}
                       onChange={(e) => setRoleTitle(e.target.value)}
-                      className="h-11 rounded-xl border-white/10 bg-white/5 text-[#F7F3EA]"
+                      className="h-11 rounded-xl border-jasmine/10 bg-jasmine/[0.04] text-jasmine"
                       placeholder="e.g. Volunteer lead"
                     />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-xs font-medium text-[#F7F3EA]/55">City / location</label>
+                  <label className="text-xs font-medium text-jasmine/55">City / location</label>
                   <Input
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
-                    className="h-11 rounded-xl border-white/10 bg-white/5 text-[#F7F3EA]"
+                    className="h-11 rounded-xl border-jasmine/10 bg-jasmine/[0.04] text-jasmine"
                     placeholder="City or country"
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-xs font-medium text-[#F7F3EA]/55">About you</label>
+                  <label className="text-xs font-medium text-jasmine/55">About you</label>
                   <Textarea
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
                     rows={4}
-                    className="resize-none rounded-xl border-white/10 bg-white/5 text-[#F7F3EA]"
+                    className="resize-none rounded-xl border-jasmine/10 bg-jasmine/[0.04] text-jasmine"
                     placeholder="A few sentences about you"
                   />
                 </div>
               </div>
-            </motion.div>
+            </MemberPanel>
 
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.05 }}
-              className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 shadow-xl sm:p-8"
-            >
-              <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-[#F7F3EA]">
-                <Briefcase className="h-4 w-4 text-emerald-400" /> Experience
-              </h2>
-              <p className="mb-6 text-sm text-[#F7F3EA]/45">
-                Add jobs, clubs, or projects — normal fields, not code.
+            <MemberPanel padding="lg">
+              <MemberSectionTitle title="Experience" />
+              <p className="mb-6 -mt-2 text-sm text-jasmine/45">
+                Add jobs, clubs, or projects — keep it simple.
               </p>
 
               <div className="space-y-4">
                 {experiences.map((item, index) => (
                   <div
                     key={index}
-                    className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4"
+                    className="space-y-3 rounded-2xl border border-jasmine/10 bg-jasmine/[0.03] p-4"
                   >
                     <div className="flex items-center justify-between">
-                      <p className="text-xs font-semibold text-[#F7F3EA]/55">Entry {index + 1}</p>
+                      <p className="text-xs font-semibold text-jasmine/55">Entry {index + 1}</p>
                       {experiences.length > 1 && (
                         <button
                           type="button"
@@ -239,76 +228,103 @@ export default function MemberProfilePage() {
                         value={item.company}
                         onChange={(e) => updateExperience(index, "company", e.target.value)}
                         placeholder="Company or club"
-                        className="h-11 rounded-xl border-white/10 bg-white/5 text-[#F7F3EA]"
+                        className="h-11 rounded-xl border-jasmine/10 bg-jasmine/[0.04] text-jasmine"
                       />
                       <Input
                         value={item.role}
                         onChange={(e) => updateExperience(index, "role", e.target.value)}
                         placeholder="Your role"
-                        className="h-11 rounded-xl border-white/10 bg-white/5 text-[#F7F3EA]"
+                        className="h-11 rounded-xl border-jasmine/10 bg-jasmine/[0.04] text-jasmine"
                       />
                     </div>
                     <Input
                       value={item.years || ""}
                       onChange={(e) => updateExperience(index, "years", e.target.value)}
                       placeholder="When? e.g. 2023 – 2024"
-                      className="h-11 rounded-xl border-white/10 bg-white/5 text-[#F7F3EA]"
+                      className="h-11 rounded-xl border-jasmine/10 bg-jasmine/[0.04] text-jasmine"
                     />
                     <Textarea
                       value={item.summary || ""}
                       onChange={(e) => updateExperience(index, "summary", e.target.value)}
                       placeholder="What did you do? (optional)"
                       rows={2}
-                      className="resize-none rounded-xl border-white/10 bg-white/5 text-[#F7F3EA]"
+                      className="resize-none rounded-xl border-jasmine/10 bg-jasmine/[0.04] text-jasmine"
                     />
                   </div>
                 ))}
-                <Button
-                  type="button"
-                  variant="outline"
+                <MemberButton
+                  variant="secondary"
+                  className="w-full"
                   onClick={() =>
                     setExperiences((prev) => [
                       ...prev,
                       { company: "", role: "", years: "", summary: "" },
                     ])
                   }
-                  className="h-11 w-full rounded-xl border-white/15 bg-transparent text-[#F7F3EA]"
                 >
-                  <Plus className="mr-2 h-4 w-4" /> Add another experience
-                </Button>
+                  <Plus className="h-4 w-4" /> Add another experience
+                </MemberButton>
               </div>
 
-              <div className="mt-8 space-y-2 border-t border-white/10 pt-6">
-                <label className="text-xs font-medium text-[#F7F3EA]/55">Skills</label>
-                <p className="text-sm text-[#F7F3EA]/40">
+              <div className="mt-8 space-y-2 border-t border-jasmine/10 pt-6">
+                <label className="text-xs font-medium text-jasmine/55">Skills</label>
+                <p className="text-sm text-jasmine/40">
                   Type skills separated by commas. Example: design, public speaking, Excel
                 </p>
                 <Textarea
                   value={skillsText}
                   onChange={(e) => setSkillsText(e.target.value)}
                   rows={3}
-                  className="resize-none rounded-xl border-white/10 bg-white/5 text-[#F7F3EA]"
+                  className="resize-none rounded-xl border-jasmine/10 bg-jasmine/[0.04] text-jasmine"
                   placeholder="design, public speaking, Excel"
                 />
               </div>
-            </motion.div>
+            </MemberPanel>
           </div>
 
           <div className="space-y-6">
-            <div className="space-y-3 rounded-3xl border border-white/10 bg-white/[0.03] p-6">
-              <a href="/auth/forgot-password" className="flex items-center justify-between group">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5">
-                    <Zap className="h-4 w-4 text-[#F7F3EA]/40 group-hover:text-amber-300" />
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-semibold text-[#F7F3EA]">Password</h4>
-                    <p className="text-xs text-[#F7F3EA]/40">Reset via email</p>
+            <MemberPanel className="space-y-3">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-pomegranate/15 text-pomegranate">
+                  <KeyRound className="h-4 w-4" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h4 className="text-sm font-semibold text-jasmine">Your private ID</h4>
+                  <p className="mt-1 text-xs leading-relaxed text-jasmine/45">
+                    Only you can see this. Use it on an invite link when another club asks you to join — so you stay the same account.
+                  </p>
+                  <div className="mt-3 flex items-center gap-2">
+                    <code className="flex-1 truncate rounded-xl border border-jasmine/10 bg-jasmine/[0.04] px-3 py-2.5 font-mono text-sm tracking-wide text-jasmine">
+                      {memberCode || "Loading…"}
+                    </code>
+                    <MemberButton
+                      variant="secondary"
+                      className="h-10 shrink-0 px-3"
+                      onClick={copyMemberCode}
+                      disabled={!memberCode}
+                      aria-label="Copy private ID"
+                    >
+                      {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                    </MemberButton>
                   </div>
                 </div>
-                <ChevronRight className="h-4 w-4 text-[#F7F3EA]/30" />
+              </div>
+            </MemberPanel>
+
+            <MemberPanel>
+              <a href="/auth/forgot-password" className="group flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-jasmine/[0.05]">
+                    <Zap className="h-4 w-4 text-jasmine/40 group-hover:text-saffron" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-semibold text-jasmine">Password</h4>
+                    <p className="text-xs text-jasmine/40">Reset via email</p>
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 text-jasmine/30" />
               </a>
-            </div>
+            </MemberPanel>
           </div>
         </div>
       </div>

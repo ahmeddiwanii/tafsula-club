@@ -1,0 +1,58 @@
+@startuml sequence_event_register
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+
+title Sequence — Public event registration
+
+actor "User\n(authenticated)" as U
+participant "Event detail\n/events/[id]" as UI
+participant "Register API\nPOST /api/events/[id]/register" as API
+participant "getAuthSession" as Auth
+database "PostgreSQL\n(Prisma)" as DB
+participant "EmailService\n(lib/email.ts)" as Mail
+participant "Notifications\n(dispatchNotification)" as Notif
+
+U -> UI : click Register
+UI -> API : POST /api/events/{id}/register
+API -> Auth : getAuthSession()
+
+alt no session
+  Auth --> API : null
+  API --> UI : 401 Please login
+  UI --> U : redirect /auth/login?callbackUrl=...
+else authenticated
+  Auth --> API : session.user.id
+  API -> DB : event.findUnique(+ org, registration count)
+  DB --> API : Event
+
+  alt event.visibility ∈ {ORG_ONLY, MEMBERS_ONLY}\nAND user not in that organization
+    API --> UI : 403 + joinOrgUrl
+    UI --> U : message + « Join the club first »
+  else event.visibility = PRIVATE
+    API --> UI : 403 + canRequestAccess
+    UI --> U : show « Request access »\n→ POST /api/events/{id}/requests
+  else event full OR cancelled
+    API --> UI : 400
+  else already registered
+    API --> UI : 400 Already registered
+  else allowed
+    API -> DB : eventRegistration.create\nstatus = REGISTERED | APPROVED\n(depends on isApprovalRequired)
+
+    opt isApprovalRequired
+      API -> DB : eventApprovalRequest.create
+    end
+
+    API -> Mail : sendEventRegistrationEmail(user)\n(soft-fail if SMTP missing)
+    API -> DB : user.findMany(HR of organization)
+    loop each HR
+      API -> Mail : sendEventRegistrationHrNotice
+      API -> Notif : dispatchNotification(HR)
+    end
+
+    API --> UI : 200 + message
+    UI --> U : toast confirmation /\nregistered or awaiting approval
+  end
+end
+
+@enduml

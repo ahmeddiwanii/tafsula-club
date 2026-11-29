@@ -16,7 +16,7 @@ export default async function DashboardPage() {
   } else if (session.user.role === "HR") {
     redirect("/dashboard/hr")
   } else if (session.user.role === "REGULAR_USER") {
-    redirect("/organizations")
+    redirect("/events")
   } else {
     redirect("/dashboard/member")
   }

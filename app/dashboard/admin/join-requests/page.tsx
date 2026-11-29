@@ -50,10 +50,11 @@ export default function JoinRequestsPage() {
     try {
       const response = await fetch(`/api/admin/join-requests/${id}/approve`, { method: "POST" })
       if (response.ok) {
-        toast.success("Request approved. Organization and HR user created.")
+        toast.success("Club approved. HR account created and invite email sent if SMTP is configured.")
         fetchRequests()
       } else {
-        toast.error("Failed to approve request")
+        const text = await response.text()
+        toast.error(text || "Could not approve this request")
       }
     } catch (error) {
       toast.error("An error occurred")
@@ -64,10 +65,11 @@ export default function JoinRequestsPage() {
     try {
       const response = await fetch(`/api/admin/join-requests/${id}/reject`, { method: "POST" })
       if (response.ok) {
-        toast.success("Request rejected")
+        toast.success("Request rejected. Applicant notified by email if SMTP is configured.")
         fetchRequests()
       } else {
-        toast.error("Failed to reject request")
+        const text = await response.text()
+        toast.error(text || "Could not reject this request")
       }
     } catch (error) {
       toast.error("An error occurred")
@@ -83,7 +85,7 @@ export default function JoinRequestsPage() {
     return (
       <AdminLayout role={userRole}>
         <div className="flex justify-center items-center h-[60vh]">
-          <div className="w-12 h-12 border-4 border-purple-500/30 border-t-purple-500 rounded-full animate-spin" />
+          <div className="w-12 h-12 border-4 border-pomegranate/20 border-t-pomegranate rounded-full animate-spin" />
         </div>
       </AdminLayout>
     )
@@ -94,22 +96,23 @@ export default function JoinRequestsPage() {
       <div className="flex flex-col gap-8">
         <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-white mb-2" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-            Organization Requests
+          <h1 className="text-3xl font-bold tracking-tight text-jasmine mb-2" style={{ fontFamily: "Fraunces, serif" }}>
+            Club join requests
           </h1>
-          <p className="text-white/60">Review and manage incoming applications from clubs and organizations.</p>
+          <p className="text-jasmine/55">Approve new clubs and create HR accounts, or reject with an optional email.</p>
         </div>
-        <div className="px-4 py-2 rounded-xl bg-blue-500/10 border border-blue-500/20">
-          <span className="text-blue-400 font-medium">{pendingRequests.length} Pending</span>
+        <div className="px-4 py-2 rounded-xl bg-saffron/10 border border-saffron/25">
+          <span className="text-saffron font-medium">{pendingRequests.length} pending</span>
         </div>
       </div>
 
       <div className="space-y-6">
         <h2 className="text-xl font-semibold text-white/90">Pending Review</h2>
         {pendingRequests.length === 0 ? (
-          <div className="p-12 text-center rounded-2xl border border-white/5 bg-white/[0.02]">
-            <Building2 className="w-12 h-12 text-white/20 mx-auto mb-4" />
-            <p className="text-white/50">No pending requests at the moment.</p>
+          <div className="p-12 text-center rounded-2xl border border-jasmine/10 bg-white/[0.02]">
+            <Building2 className="w-12 h-12 text-jasmine/20 mx-auto mb-4" />
+            <p className="text-jasmine/50">No pending club requests.</p>
+            <p className="text-jasmine/35 text-sm mt-2">New applications appear here when clubs apply from the public site.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-6">
@@ -121,7 +124,7 @@ export default function JoinRequestsPage() {
                 transition={{ delay: i * 0.1 }}
                 className="rounded-2xl border border-white/10 bg-[#0f0f18] p-6 relative overflow-hidden"
               >
-                <div className="absolute top-0 left-0 w-1 h-full bg-blue-500" />
+                <div className="absolute top-0 left-0 w-1 h-full bg-pomegranate" />
                 
                 <div className="flex flex-col lg:flex-row gap-6 justify-between items-start">
                   <div className="space-y-4 flex-1">
@@ -175,11 +178,11 @@ export default function JoinRequestsPage() {
                   </div>
 
                   <div className="flex flex-row lg:flex-col gap-3 w-full lg:w-auto shrink-0">
-                    <Button onClick={() => handleApprove(request.id)} className="flex-1 lg:w-32 bg-emerald-500 hover:bg-emerald-600 text-white gap-2">
-                      <Check className="w-4 h-4" /> Approve
+                    <Button onClick={() => handleApprove(request.id)} className="flex-1 lg:w-40 bg-pomegranate hover:bg-pomegranate/90 text-jasmine gap-2">
+                      <Check className="w-4 h-4" /> Approve request
                     </Button>
-                    <Button onClick={() => handleReject(request.id)} variant="outline" className="flex-1 lg:w-32 border-red-500/50 text-red-400 hover:bg-red-500/10 hover:text-red-300 gap-2">
-                      <X className="w-4 h-4" /> Reject
+                    <Button onClick={() => handleReject(request.id)} variant="outline" className="flex-1 lg:w-40 border-jasmine/20 text-jasmine/70 hover:bg-white/5 hover:text-jasmine gap-2">
+                      <X className="w-4 h-4" /> Reject request
                     </Button>
                   </div>
                 </div>

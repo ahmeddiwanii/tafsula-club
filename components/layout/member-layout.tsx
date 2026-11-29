@@ -22,6 +22,18 @@ export default function MemberLayout({ children, orgName = "Organization" }: Mem
 
   useEffect(() => {
     if (status !== "authenticated") return
+    fetch("/api/dashboard/member/onboarding-status", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.frozen && !window.location.pathname.includes("/dashboard/member/paused")) {
+          window.location.href = "/dashboard/member/paused"
+        }
+      })
+      .catch(() => {})
+  }, [status])
+
+  useEffect(() => {
+    if (status !== "authenticated") return
     let cancelled = false
     fetch("/api/dashboard/member/profile-status")
       .then((r) => (r.ok ? r.json() : null))
@@ -35,11 +47,11 @@ export default function MemberLayout({ children, orgName = "Organization" }: Mem
   }, [status])
 
   return (
-    <div className="min-h-screen bg-[#07080c] text-[#F7F3EA] selection:bg-pomegranate/30">
+    <div className="min-h-screen bg-[#07080c] font-sans text-jasmine selection:bg-pomegranate/30">
       <OnboardingTour role="member" />
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-[10%] -top-[10%] h-[40%] w-[40%] rounded-full bg-[#e85d4c]/10 blur-[120px]" />
-        <div className="absolute -right-[10%] top-[20%] h-[35%] w-[35%] rounded-full bg-[#2a9d8f]/8 blur-[100px]" />
+        <div className="absolute -left-[12%] -top-[12%] h-[42%] w-[42%] rounded-full bg-pomegranate/10 blur-[120px]" />
+        <div className="absolute -right-[10%] top-[18%] h-[36%] w-[36%] rounded-full bg-tile/10 blur-[110px]" />
       </div>
 
       <MemberSidebar
@@ -53,7 +65,7 @@ export default function MemberLayout({ children, orgName = "Organization" }: Mem
           organizationName={displayOrg}
           onMenuAction={() => setIsSidebarOpen(true)}
         />
-        <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
+        <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
           {children}
         </div>
       </main>

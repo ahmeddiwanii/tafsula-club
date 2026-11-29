@@ -66,7 +66,7 @@ export async function GET(req: NextRequest) {
     const recentPosts = await prisma.organizationPost.findMany({
       where: {
         organizationId: session.user.organizationId || undefined,
-        status: "published",
+        status: { in: ["published", "approved", "APPROVED", "PUBLISHED"] },
       },
       select: {
         id: true,

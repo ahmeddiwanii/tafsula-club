@@ -15,7 +15,6 @@ import {
   X,
   ClipboardList,
   Lightbulb,
-  Sparkles,
 } from "lucide-react"
 import { signOut, useSession } from "next-auth/react"
 import { UserAvatar } from "../user-avatar"
@@ -54,12 +53,12 @@ export function HRSidebar({ organizationName, isOpen, setIsOpen }: HRSidebarProp
         }`}
     >
       {isActive(href) && (
-        <motion.div layoutId="sidebar-active" className="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-indigo-600/20 border border-white/10" />
+        <motion.div layoutId="sidebar-active" className="absolute inset-0 rounded-xl border border-[#1F5C57]/30 bg-[#1F5C57]/15" />
       )}
-      <Icon className={`w-[18px] h-[18px] flex-shrink-0 z-10 transition-colors ${isActive(href) ? "text-blue-400" : "group-hover:text-white/80"}`} />
-      <span className="flex-1 truncate z-10" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>{label}</span>
+      <Icon className={`w-[18px] h-[18px] flex-shrink-0 z-10 transition-colors ${isActive(href) ? "text-[#9fd4cf]" : "group-hover:text-white/80"}`} />
+      <span className="flex-1 truncate z-10">{label}</span>
       {badge && (
-        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full z-10 ${isActive(href) ? "bg-blue-500 text-white shadow-[0_0_10px_rgba(59,130,246,0.5)]" : "bg-white/10 text-white/60"}`}>
+        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full z-10 ${isActive(href) ? "bg-[#1F5C57] text-white" : "bg-white/10 text-white/60"}`}>
           {badge}
         </span>
       )}
@@ -86,7 +85,7 @@ export function HRSidebar({ organizationName, isOpen, setIsOpen }: HRSidebarProp
         <Link href="/dashboard/hr" className="group flex flex-col gap-1.5" onClick={() => setIsOpen(false)}>
           <LogoWordmark href={null} compact className="h-9" />
           <div className="min-w-0 pl-0.5">
-            <p className="truncate text-sm font-semibold text-white/90 transition-colors group-hover:text-blue-300">
+            <p className="truncate text-sm font-semibold text-white/90 transition-colors group-hover:text-[#9fd4cf]">
               {organizationName || "Organization"}
             </p>
             <div className="mt-0.5 flex items-center gap-1.5">
@@ -105,19 +104,18 @@ export function HRSidebar({ organizationName, isOpen, setIsOpen }: HRSidebarProp
         <NavLink href="/dashboard/hr/events" icon={Calendar} label="Events" />
         <NavLink href="/dashboard/hr/teams" icon={Users} label="Teams" />
         <NavLink href="/dashboard/hr/tasks" icon={ClipboardList} label="Tasks" />
-        <NavLink href="/dashboard/hr/proposals" icon={Lightbulb} label="Proposals" />
-        <NavLink href="/dashboard/hr/story-studio" icon={Sparkles} label="Story Studio" />
+        <NavLink href="/dashboard/hr/proposals" icon={Lightbulb} label="Ideas" />
         <NavLink href="/dashboard/hr/settings" icon={Settings} label="Settings" />
       </nav>
 
       {/* User & Sign Out */}
       <div className="border-t border-white/[0.06] px-3 py-6 space-y-4 bg-white/[0.01]">
         <div className="flex items-center gap-3 px-3">
-          <div className="ring-2 ring-blue-500/20 rounded-full p-0.5">
+          <div className="rounded-full p-0.5 ring-2 ring-[#1F5C57]/25">
             <UserAvatar avatarId={(session?.user as any)?.avatarId} name={session?.user?.name} size="sm" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-bold text-white/90 truncate" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>{session?.user?.name || "User"}</p>
+            <p className="truncate text-xs font-semibold text-white/90">{session?.user?.name || "User"}</p>
             <p className="text-[10px] text-white/20 truncate uppercase tracking-tighter">{session?.user?.email}</p>
           </div>
         </div>

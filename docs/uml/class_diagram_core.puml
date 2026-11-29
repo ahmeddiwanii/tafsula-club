@@ -1,0 +1,135 @@
+@startuml class_diagram_core
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam linetype ortho
+
+title Tafsula — Class Diagram (Core domain: identity & clubs)
+
+enum user_role {
+  SUPERADMIN
+  HR
+  MEMBER
+  REGULAR_USER
+}
+
+enum member_status {
+  TEST_PENDING
+  AWAITING_HR
+  ACCEPTED
+  REJECTED
+}
+
+class User {
+  +id: String
+  +name: String
+  +email: String {unique}
+  +password: String
+  +memberCode: String? {unique}
+  +role: user_role
+  +avatarId: Int
+  +memberStatus: member_status
+  +organizationId: String?
+  +invitedById: String?
+  +createdAt: DateTime
+  +updatedAt: DateTime
+}
+
+class Organization {
+  +id: String
+  +name: String
+  +createdById: String
+  +modulesJson: Json?
+  +createdAt: DateTime
+  +updatedAt: DateTime
+  --
+  modulesJson holds recruitmentForm
+  and pointsFormula configuration
+}
+
+class OrganizationMembership {
+  +id: String
+  +userId: String
+  +organizationId: String
+  +role: user_role
+  +status: member_status
+  +answersJson: Json?
+  +inviteToken: String? {unique}
+  +invitedById: String?
+  +createdAt: DateTime
+  +updatedAt: DateTime
+}
+
+class OrganizationProfile {
+  +id: String
+  +organizationId: String {unique}
+  +profileImageUrl: String?
+  +coverImageUrl: String?
+  +bio: String?
+  +contactEmail: String?
+  +contactPhone: String?
+  +location: String?
+  +website: String?
+  +galleryImagesJson: Json?
+  +isPublic: Boolean
+}
+
+class Profile {
+  +userId: String {PK}
+  +headline: String?
+  +bio: String?
+  +location: String?
+  +roleTitle: String?
+  +experienceJson: Json?
+  +skillsJson: Json?
+  +updatedAt: DateTime
+}
+
+class OrganizationJoinRequest {
+  +id: String
+  +orgName: String
+  +orgType: String?
+  +contactName: String
+  +contactEmail: String
+  +contactPhone: String?
+  +description: String
+  +websiteUrl: String?
+  +status: String
+  +reviewedAt: DateTime?
+  +reviewedBy: String?
+}
+
+class MembershipService <<library lib/membership.ts>> {
+  +activateMembership(userId, organizationId, opts?): Membership
+  +upsertJoinRequest(opts): Membership
+  +approveMembership(userId, organizationId): Membership
+  +rejectMembership(userId, organizationId): Membership
+  +resolveRecruitmentForm(modulesJson): FormConfig
+}
+
+class AuthService <<library lib/auth.ts>> {
+  +authOptions: NextAuthOptions
+  +UserRole enum
+  --
+  CredentialsProvider.authorize(email, password): UserJWT?
+}
+
+User "0..1" -- "0..*" User : invites >
+User "0..1" o-- "0..*" OrganizationMembership : memberships
+Organization "1" o-- "0..*" OrganizationMembership : memberships
+Organization "1" -- "0..1" OrganizationProfile : has
+User "1" -- "0..1" Profile : has
+User "0..1" --> "0..1" Organization : active club\n(organizationId)
+OrganizationJoinRequest ..> Organization : approved creates club
+MembershipService ..> OrganizationMembership : updates
+MembershipService ..> User : sets active org / role
+AuthService ..> User : authenticate
+
+note right of OrganizationMembership
+  Multi-club: user may have several
+  memberships; User.organizationId
+  is the currently active club.
+  answersJson.frozen = paused access
+end note
+
+@enduml
